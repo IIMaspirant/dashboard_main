@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production build
+dist/
+build/
+*/dist/
+*/build/
+
+# Environment and secrets (CRITICAL: NEVER COMMIT)
+.env
+.env.*
+*.env
+!.env.example
+frontend/.env
+backend/.env
+
+# OS and Editor
+.DS_Store
+*/.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vite / Cache
+.vite/
+.cache/
+
+# Doctor config
+doctor.config.json
+*/doctor.config.json
