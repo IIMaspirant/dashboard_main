@@ -5,7 +5,6 @@ import { BrowserRouter } from 'react-router-dom';
 // import { ClerkProvider } from '@clerk/clerk-react';
 import App from './App.jsx';
 import { AppProvider } from './context/AppContext.jsx';
-import './utils/api.js';
 import './index.css';
 
 // These were the clerk functionality

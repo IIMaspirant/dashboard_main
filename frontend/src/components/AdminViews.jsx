@@ -1,4 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
+import {
+  fetchEvents,
+  saveEventDoc,
+  deleteEventDoc,
+  makeStudentAdmin,
+  fetchStudents,
+  saveStudentDoc,
+  approveStudent,
+  deleteStudentDoc,
+  updateStudentCourses,
+  fetchCounter,
+  updateCounter,
+  saveCourse,
+  deleteCourseDoc,
+  saveMock,
+  addActivity
+} from '../services/firebaseService';
+import {
+  formatActivityTimestamp,
+  filterActivitiesPerPerson
+} from '../utils/adminUtils';
 
 export default function AdminViews({
   view,
@@ -129,11 +150,8 @@ export default function AdminViews({
   const fetchAdminEvents = async () => {
     setAdminEventsLoading(true);
     try {
-      const res = await fetch("/api/events");
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.events)) setAdminEvents(data.events);
-      }
+      const eventsList = await fetchEvents();
+      if (Array.isArray(eventsList)) setAdminEvents(eventsList);
     } catch (err) {
       console.error("Failed to load events in admin:", err);
     } finally {
@@ -150,28 +168,22 @@ export default function AdminViews({
     if (!newEventTitle || !newEventDate || isSubmittingEventRef.current) return;
     isSubmittingEventRef.current = true;
     try {
-      const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: newEventTitle,
-          type: newEventType,
-          date: newEventDate,
-          time: newEventTime,
-          category: newEventCategory,
-          description: newEventDesc,
-          meetLink: newEventLink,
-          speaker: { name: newEventAdvisory, role: "Official Advisory" }
-        })
+      await saveEventDoc({
+        title: newEventTitle,
+        type: newEventType,
+        date: newEventDate,
+        time: newEventTime,
+        category: newEventCategory,
+        description: newEventDesc,
+        meetLink: newEventLink,
+        speaker: { name: newEventAdvisory, role: "Official Advisory" }
       });
-      if (res.ok) {
-        setShowAddEventModal(false);
-        setNewEventTitle("");
-        setNewEventDate("");
-        setNewEventDesc("");
-        setNewEventLink("");
-        await fetchAdminEvents();
-      }
+      setShowAddEventModal(false);
+      setNewEventTitle("");
+      setNewEventDate("");
+      setNewEventDesc("");
+      setNewEventLink("");
+      await fetchAdminEvents();
     } catch (err) {
       console.error("Failed to create event:", err);
     } finally {
@@ -185,35 +197,29 @@ export default function AdminViews({
     isSubmittingAlumniRef.current = true;
     try {
       const initials = newAlumniSpeakerName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
-      const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: newAlumniTitle,
-          type: "alumni",
-          date: newAlumniDate,
-          time: newAlumniTime,
-          category: newAlumniCategory,
-          description: newAlumniDesc,
-          meetLink: newAlumniLink,
-          speaker: {
-            name: newAlumniSpeakerName,
-            role: newAlumniSpeakerRole,
-            school: newAlumniSchool,
-            batch: newAlumniBatch,
-            catScore: newAlumniCatScore,
-            avatarInitials: initials
-          }
-        })
+      await saveEventDoc({
+        title: newAlumniTitle,
+        type: "alumni",
+        date: newAlumniDate,
+        time: newAlumniTime,
+        category: newAlumniCategory,
+        description: newAlumniDesc,
+        meetLink: newAlumniLink,
+        speaker: {
+          name: newAlumniSpeakerName,
+          role: newAlumniSpeakerRole,
+          school: newAlumniSchool,
+          batch: newAlumniBatch,
+          catScore: newAlumniCatScore,
+          avatarInitials: initials
+        }
       });
-      if (res.ok) {
-        setShowAddAlumniModal(false);
-        setNewAlumniTitle("");
-        setNewAlumniDate("");
-        setNewAlumniSpeakerName("");
-        setNewAlumniDesc("");
-        await fetchAdminEvents();
-      }
+      setShowAddAlumniModal(false);
+      setNewAlumniTitle("");
+      setNewAlumniDate("");
+      setNewAlumniSpeakerName("");
+      setNewAlumniDesc("");
+      await fetchAdminEvents();
     } catch (err) {
       console.error("Failed to create alumni session:", err);
     } finally {
@@ -224,10 +230,8 @@ export default function AdminViews({
   const handleDeleteEvent = async (id) => {
     if (!window.confirm("Are you sure you want to remove this item from the database?")) return;
     try {
-      const res = await fetch(`/api/events/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setAdminEvents(prev => prev.filter(ev => ev._id !== id));
-      }
+      await deleteEventDoc(id);
+      setAdminEvents(prev => prev.filter(ev => (ev.id !== id && ev._id !== id)));
     } catch (err) {
       console.error("Failed to delete event:", err);
     }
@@ -238,26 +242,13 @@ export default function AdminViews({
     setAdminRoleLoading(true);
     setAdminRoleFeedback(null);
     try {
-      const res = await fetch("/api/user/make-admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, makeAdmin })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setAdminRoleFeedback({ type: "success", text: data.message });
-        setAdminEmailInput("");
-        // Refresh students in AppContext
-        const stuRes = await fetch("/api/user/students");
-        if (stuRes.ok) {
-          const stuData = await stuRes.json();
-          if (Array.isArray(stuData.students)) setStudents(stuData.students);
-        }
-      } else {
-        setAdminRoleFeedback({ type: "error", text: data.message || "Failed to update role" });
-      }
+      await makeStudentAdmin(email);
+      setAdminRoleFeedback({ type: "success", text: `Updated admin role for ${email}` });
+      setAdminEmailInput("");
+      const freshStudents = await fetchStudents();
+      if (Array.isArray(freshStudents)) setStudents(freshStudents);
     } catch (err) {
-      setAdminRoleFeedback({ type: "error", text: "Network error updating role" });
+      setAdminRoleFeedback({ type: "error", text: "Error updating role in Firestore" });
     } finally {
       setAdminRoleLoading(false);
       setTimeout(() => setAdminRoleFeedback(null), 4000);
@@ -272,8 +263,7 @@ export default function AdminViews({
   const [counterPreview, setCounterPreview] = useState({ days: 0, hours: 0, mins: 0 });
 
   useEffect(() => {
-    fetch('/api/settings/counter')
-      .then(res => res.json())
+    fetchCounter()
       .then(data => {
         if (data?.targetDate) {
           try {
@@ -315,23 +305,14 @@ export default function AdminViews({
     setCounterSaving(true);
     setCounterFeedback(null);
     try {
-      const res = await fetch('/api/settings/counter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetDate: new Date(counterTargetDate).toISOString(),
-          examName: counterExamName.trim() || 'CAT 2026'
-        })
+      await updateCounter({
+        targetDate: new Date(counterTargetDate).toISOString(),
+        examName: counterExamName.trim() || 'CAT 2026'
       });
-      const data = await res.json();
-      if (res.ok) {
-        setCounterFeedback({ type: 'success', text: data.message || 'Counter updated successfully!' });
-      } else {
-        setCounterFeedback({ type: 'error', text: data.message || 'Failed to update counter' });
-      }
+      setCounterFeedback({ type: 'success', text: 'Counter updated successfully!' });
     } catch (err) {
       console.error("Error saving counter:", err);
-      setCounterFeedback({ type: 'error', text: 'Network error saving counter' });
+      setCounterFeedback({ type: 'error', text: 'Error saving counter' });
     } finally {
       setCounterSaving(false);
       setTimeout(() => setCounterFeedback(null), 4000);
@@ -373,11 +354,7 @@ export default function AdminViews({
     };
 
     setCourses([newItem, ...courses]);
-    fetch('/api/courses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newItem)
-    }).catch(err => console.error("Failed to save new course to DB:", err));
+    saveCourse(newItem).catch(err => console.error("Failed to save new course to Firestore:", err));
     
     // Add activity log
     const newAct = {
@@ -537,29 +514,19 @@ export default function AdminViews({
     };
 
     setMocks([newMockItem, ...mocks]);
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-    fetch('/api/mocks', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      body: JSON.stringify(newMockItem)
-    }).catch(err => console.error("Failed to save published mock to DB:", err));
+    saveMock(newMockItem).catch(err => console.error("Failed to save published mock to Firestore:", err));
     setQuestionsList([]);
     setMockTitle("CAT Mock Test 2026 - Batch Beta");
     alert(`Successfully generated & published mock test "${mockTitle}" with 3 sectional time bounds (${totalDuration} min total)!`);
 
-    setActivities([
-      {
-        id: `act-${Date.now()}`,
-        user: "Admin",
-        action: `Published 3-Section Mock "${mockTitle}"`,
-        status: "Approved",
-        time: "Just Now"
-      },
-      ...activities
-    ]);
+    const newActItem = {
+      user: "Admin",
+      text: `Published 3-Section Mock "${mockTitle}"`,
+      time: "Just Now",
+      icon: "assignment"
+    };
+    setActivities([newActItem, ...activities]);
+    addActivity(newActItem);
   };
 
   const handleImageFileUpload = (e) => {
@@ -632,7 +599,7 @@ export default function AdminViews({
   const handleDeleteCourse = (id) => {
     if (confirm("Are you sure you want to delete this course?")) {
       setCourses(courses.filter(c => c.id !== id));
-      fetch(`/api/courses/${id}`, { method: 'DELETE' }).catch(err => console.error("Failed to delete course in DB:", err));
+      deleteCourseDoc(id).catch(err => console.error("Failed to delete course in Firestore:", err));
     }
   };
 
@@ -680,27 +647,23 @@ export default function AdminViews({
       return c;
     }));
 
-    fetch('/api/courses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedCourseData)
-    }).catch(err => console.error("Failed to update course in DB:", err));
+    saveCourse(updatedCourseData).catch(err => console.error("Failed to update course in Firestore:", err));
 
     // Log the course edit activity
     const newAct = {
-      id: `act-${Date.now()}`,
       user: "Admin",
-      action: `Modified course: "${editTitle}"`,
-      status: "Approved",
-      time: "Just Now"
+      text: `Modified course: "${editTitle}"`,
+      time: "Just Now",
+      icon: "edit_note"
     };
     setActivities(prev => [newAct, ...prev]);
+    addActivity(newAct);
 
     setEditingCourse(null);
     alert(`Successfully modified course "${editTitle}"!`);
   };
 
-  const handleAddStudent = (e) => {
+  const handleAddStudent = async (e) => {
     e.preventDefault();
     if (!newStudentName || !newStudentEmail) return;
 
@@ -708,77 +671,68 @@ export default function AdminViews({
 
     const newStudentObj = {
       id: `STU-${Date.now().toString().slice(-6)}`,
-      name: newStudentName,
-      email: newStudentEmail,
+      name: newStudentName.trim(),
+      username: newStudentName.trim(),
+      email: newStudentEmail.trim().toLowerCase(),
       avatarInitials: initials || "ST",
-      targetExam: newStudentTarget,
+      targetExam: newStudentTarget || 'CAT 2026',
       enrolledCourses: [],
-      status: newStudentStatus,
+      status: newStudentStatus || 'Active',
+      verified: newStudentStatus === 'Active',
+      isBlocked: newStudentStatus === 'Revoked' || newStudentStatus === 'Suspended',
       registeredDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
 
-    setStudents([newStudentObj, ...students]);
+    // Optimistic UI update
+    setStudents(prev => [newStudentObj, ...prev.filter(s => s.email?.toLowerCase() !== newStudentObj.email)]);
     setShowAddStudentModal(false);
 
-    fetch('/api/user/students', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: newStudentName,
-        email: newStudentEmail,
-        targetExam: newStudentTarget,
-        status: newStudentStatus
-      })
-    }).catch(err => console.error("Failed to add student to DB:", err));
-    
     // Reset form
+    const addedName = newStudentName;
     setNewStudentName("");
     setNewStudentEmail("");
 
-    // Add activity
-    const newAct = {
-      id: `act-${Date.now()}`,
-      user: "Admin",
-      action: `Registered new student: "${newStudentName}"`,
-      status: "Approved",
-      time: "Just Now"
-    };
-    setActivities([newAct, ...activities]);
-    fetch('/api/activities', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newAct)
-    }).catch(err => console.error("Failed to save activity to DB:", err));
+    try {
+      const savedDoc = await saveStudentDoc(newStudentObj);
+      setStudents(prev => prev.map(s => (s.id === newStudentObj.id || s.email === newStudentObj.email) ? savedDoc : s));
+
+      // Add activity
+      const newAct = {
+        user: "Admin",
+        text: `Registered student "${addedName}" to database`,
+        time: "Just Now",
+        icon: "person_add"
+      };
+      setActivities(prev => [newAct, ...prev]);
+      addActivity(newAct);
+
+      alert(`Successfully registered student "${addedName}" in Firebase database!`);
+    } catch (err) {
+      console.error("Failed to save student to Firestore:", err);
+      alert(`Error saving student to Firebase: ${err.message || 'Check connection'}`);
+    }
   };
 
   const handleDeleteStudent = (id) => {
     if (confirm("Remove student record?")) {
       setStudents(students.filter(s => s.id !== id));
-      fetch(`/api/user/students/${id}`, { method: 'DELETE' }).catch(err => console.error("Failed to delete student from DB:", err));
+      deleteStudentDoc(id).catch(err => console.error("Failed to delete student from Firestore:", err));
     }
   };
 
   const handleApproveStudent = async (id, shouldVerify = true) => {
     try {
-      const res = await fetch(`/api/user/students/${encodeURIComponent(id)}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ verified: shouldVerify })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setStudents(prev => prev.map(s => (s.id === id || s.email === id) ? {
-          ...s,
-          status: shouldVerify ? 'Active' : 'Pending',
-          verified: shouldVerify
-        } : s));
-        alert(data.message || (shouldVerify ? 'Student login approved successfully!' : 'Login approval revoked!'));
-      } else {
-        alert(data.message || 'Failed to update approval status');
-      }
+      await approveStudent(id, shouldVerify);
+      setStudents(prev => prev.map(s => (s.id === id || s.email === id || s.uid === id) ? {
+        ...s,
+        status: shouldVerify ? 'Active' : 'Revoked',
+        verified: shouldVerify,
+        isBlocked: !shouldVerify
+      } : s));
+      alert(shouldVerify ? 'Student login access approved successfully! The student can now sign in immediately.' : 'Login access revoked! Student is blocked from logging in.');
     } catch (err) {
-      console.error('Failed to update student approval in DB:', err);
-      alert('Network error updating student approval status');
+      console.error('Failed to update student approval in Firestore:', err);
+      alert('Error updating student approval status in Firestore');
     }
   };
 
@@ -797,7 +751,7 @@ export default function AdminViews({
 
   const handleQuickRemoveCourse = async (student, courseTitle) => {
     const updatedCourses = (student.enrolledCourses || []).filter(c => c !== courseTitle);
-    const studentId = student.email || student.id;
+    const studentId = student.id || student.uid || student.email;
 
     // Optimistic UI update
     setStudents(prev => prev.map(s => 
@@ -807,24 +761,15 @@ export default function AdminViews({
     ));
 
     try {
-      await fetch(`/api/user/students/${encodeURIComponent(studentId)}/courses`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enrolledCourses: updatedCourses })
-      });
+      await updateStudentCourses(studentId, updatedCourses);
       const newAct = {
-        id: `act-${Date.now()}`,
         user: "Admin",
-        action: `Revoked course "${courseTitle}" from student ${student.name}`,
-        status: "Approved",
-        time: "Just Now"
+        text: `Revoked course "${courseTitle}" from student ${student.name}`,
+        time: "Just Now",
+        icon: "cancel"
       };
       setActivities([newAct, ...activities]);
-      fetch('/api/activities', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newAct)
-      }).catch(err => console.error("Failed to save activity to DB:", err));
+      addActivity(newAct);
     } catch (err) {
       console.error('Failed to update student courses:', err);
     }
@@ -834,7 +779,7 @@ export default function AdminViews({
     if (!managingStudentCourses) return;
     setIsSavingCourses(true);
     const student = managingStudentCourses;
-    const studentId = student.email || student.id;
+    const studentId = student.id || student.uid || student.email;
 
     // Optimistic UI update
     setStudents(prev => prev.map(s => 
@@ -844,37 +789,23 @@ export default function AdminViews({
     ));
 
     try {
-      const res = await fetch(`/api/user/students/${encodeURIComponent(studentId)}/courses`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enrolledCourses: selectedCoursesForStudent })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        const summary = selectedCoursesForStudent.length > 0 
-          ? `${selectedCoursesForStudent.length} course(s)` 
-          : "no courses (revoked all)";
-        const newAct = {
-          id: `act-${Date.now()}`,
-          user: "Admin",
-          action: `Assigned ${summary} to student ${student.name}`,
-          status: "Approved",
-          time: "Just Now"
-        };
-        setActivities([newAct, ...activities]);
-        fetch('/api/activities', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newAct)
-        }).catch(err => console.error("Failed to save activity to DB:", err));
-        alert(data.message || `Successfully updated course access for ${student.name}!`);
-        setManagingStudentCourses(null);
-      } else {
-        alert(data.message || 'Failed to update course assignment');
-      }
+      await updateStudentCourses(studentId, selectedCoursesForStudent);
+      const summary = selectedCoursesForStudent.length > 0 
+        ? `${selectedCoursesForStudent.length} course(s)` 
+        : "no courses (revoked all)";
+      const newAct = {
+        user: "Admin",
+        text: `Assigned ${summary} to student ${student.name}`,
+        time: "Just Now",
+        icon: "school"
+      };
+      setActivities([newAct, ...activities]);
+      addActivity(newAct);
+      alert(`Successfully updated course access for ${student.name}!`);
+      setManagingStudentCourses(null);
     } catch (err) {
-      console.error('Failed to update student courses in DB:', err);
-      alert('Network error updating student course assignments');
+      console.error('Failed to update student courses in Firestore:', err);
+      alert('Error updating student course assignments');
     } finally {
       setIsSavingCourses(false);
     }
@@ -1013,7 +944,7 @@ export default function AdminViews({
               <div>
                 <span className="text-[10px] text-gray-400 dark:text-zinc-400 uppercase tracking-widest font-mono">Exam Attempts</span>
                 <h4 className="font-display font-black text-2xl mt-2">
-                  {activities.filter(a => a.action.includes('Submitted')).length} Overall
+                  {(activities || []).filter(a => (a?.action || a?.text || '').includes('Submitted')).length} Overall
                 </h4>
               </div>
               <p className="text-[9px] uppercase tracking-wider text-gray-400 dark:text-zinc-400 font-mono">
@@ -1056,32 +987,64 @@ export default function AdminViews({
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Recent Activity List */}
             <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-display font-bold uppercase text-sm tracking-widest border-b border-black dark:border-white/20 pb-2 text-black dark:text-white">
-                Recent Activities
-              </h3>
+              <div className="flex items-center justify-between border-b border-black dark:border-white/20 pb-2">
+                <h3 className="font-display font-bold uppercase text-sm tracking-widest text-black dark:text-white">
+                  Recent Activities
+                </h3>
+                <span className="text-[10px] font-mono text-gray-500 dark:text-zinc-400 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded-xs">
+                  Max 2 latest per aspirant
+                </span>
+              </div>
               <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-hidden">
                 <table className="w-full text-left">
                   <thead className="border-b border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-xs uppercase font-mono font-bold text-black dark:text-white">
                     <tr>
                       <th className="px-4 py-3">Aspirant User</th>
                       <th className="px-4 py-3">Completed Action</th>
-                      <th className="px-4 py-3">System status</th>
-                      <th className="px-4 py-3">Timestamp</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Exact Timestamp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 dark:divide-zinc-800 text-xs text-black dark:text-white">
-                    {activities.map((act) => (
-                      <tr key={act.id} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60">
-                        <td className="px-4 py-3.5 font-bold text-black dark:text-white">{act.user}</td>
-                        <td className="px-4 py-3.5 text-gray-600 dark:text-zinc-300">{act.action}</td>
-                        <td className="px-4 py-3.5">
-                          <span className="bg-black dark:bg-white text-white dark:text-black font-mono font-black text-[9px] px-2 py-0.5 uppercase">
-                            {act.status}
-                          </span>
+                    {filterActivitiesPerPerson(activities || [], 2).length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-8 text-center text-gray-400 dark:text-zinc-500 font-mono">
+                          No recent activities logged yet.
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-gray-500 dark:text-zinc-400">{act.time}</td>
                       </tr>
-                    ))}
+                    ) : (
+                      filterActivitiesPerPerson(activities || [], 2).map((act, idx) => {
+                        const timeInfo = formatActivityTimestamp(act);
+                        return (
+                          <tr key={act?.id || idx} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60 transition-colors">
+                            <td className="px-4 py-3.5">
+                              <span className="font-bold text-black dark:text-white block">{act?.user || 'Aspirant'}</span>
+                              {act?.userEmail && act?.userEmail !== act?.user && (
+                                <span className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono block truncate max-w-[150px]">
+                                  {act.userEmail}
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 text-gray-600 dark:text-zinc-300">
+                              {act?.action || act?.text || 'System Activity'}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span className="bg-black dark:bg-white text-white dark:text-black font-mono font-black text-[9px] px-2 py-0.5 uppercase">
+                                {act?.status || 'Active'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 font-mono">
+                              <span className="text-gray-900 dark:text-zinc-100 font-semibold block">
+                                {timeInfo.exactDate} {timeInfo.exactTime}
+                              </span>
+                              <span className="text-[10px] text-gray-400 dark:text-zinc-500 block">
+                                {timeInfo.relative}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -1205,20 +1168,23 @@ export default function AdminViews({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-zinc-800 text-xs">
-                {courses
+                {(courses || [])
                   .filter((c) => {
-                    const matchSearch = c.title.toLowerCase().includes(searchCourse.toLowerCase()) || c.id.toLowerCase().includes(searchCourse.toLowerCase());
-                    const matchCat = filterCategory === "All" || c.category === filterCategory;
+                    const title = (c?.title || '').toLowerCase();
+                    const id = (c?.id || c?._id || '').toLowerCase();
+                    const query = (searchCourse || '').toLowerCase();
+                    const matchSearch = !query || title.includes(query) || id.includes(query);
+                    const matchCat = filterCategory === "All" || c?.category === filterCategory;
                     return matchSearch && matchCat;
                   })
                   .map((course) => (
-                    <tr key={course.id} className="hover:bg-surface-low dark:hover:bg-zinc-800/60">
+                    <tr key={course.id || course._id} className="hover:bg-surface-low dark:hover:bg-zinc-800/60">
                       <td className="px-6 py-5">
                         <div className="flex flex-col">
-                          <button type="button" className="text-left font-bold text-black dark:text-white hover:underline" onClick={() => onSelectCourse(course)}>
-                            {course.title}
+                          <button type="button" className="text-left font-bold text-black dark:text-white hover:underline cursor-pointer" onClick={() => onSelectCourse(course)}>
+                            {course.title || 'Course'}
                           </button>
-                          <span className="text-[9px] text-gray-500 dark:text-zinc-400 uppercase font-mono font-semibold">{course.id} • {course.duration}</span>
+                          <span className="text-[9px] text-gray-500 dark:text-zinc-400 uppercase font-mono font-semibold">{course.id || course._id} • {course.duration || 'Flexible'}</span>
                         </div>
                       </td>
                       <td className="px-6 py-5 font-mono text-gray-600 dark:text-zinc-300">{course.category}</td>
@@ -1495,7 +1461,7 @@ export default function AdminViews({
                             type="text"
                             value={editInstructorImage.startsWith('data:') ? "" : editInstructorImage}
                             onChange={(e) => setEditInstructorImage(e.target.value)}
-                            placeholder="https://..."
+                            placeholder="https://iimaspirant.in/instructors/avatar.jpg"
                             aria-label="Instructor Image URL"
                             className="flex-grow px-2 py-1 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-[10px] font-mono outline-none"
                           />
@@ -2102,7 +2068,7 @@ export default function AdminViews({
                                   setNewQImage(e.target.value);
                                   if (e.target.value) setHasImage(true);
                                 }}
-                                placeholder="https://... or data:image/..."
+                                placeholder="https://iimaspirant.in/images/graph.png or data:image/..."
                                 className="w-full border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white p-2 text-xs outline-none font-mono"
                               />
                             </div>
@@ -2280,55 +2246,67 @@ export default function AdminViews({
             </button>
           </div>
 
-          {/* Directory Table */}
-          <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-hidden">
-            <table className="w-full text-left">
-              <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-xs font-bold uppercase font-mono">
+          {/* Directory Table Container */}
+          <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-x-auto shadow-xs">
+            <table className="w-full text-left min-w-[980px] border-collapse">
+              <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-[11px] font-bold uppercase font-mono tracking-wider border-b border-black dark:border-white/20">
                 <tr>
-                  <th className="px-6 py-4">Aspirant Name</th>
-                  <th className="px-6 py-4">Email Address</th>
-                  <th className="px-6 py-4">Target Exam Cohort</th>
-                  <th className="px-6 py-4">Enrolled Active Courses</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Aspirant Name</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Email Address</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap text-center">Target Cohort</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Enrolled Active Courses</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap text-center">Status</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-zinc-800 text-xs">
-                {students
-                  .filter((s) => s.name.toLowerCase().includes(searchStudent.toLowerCase()) || s.email.toLowerCase().includes(searchStudent.toLowerCase()))
+                {(students || [])
+                  .filter((s) => 
+                    !searchStudent.trim() ||
+                    (s?.name || s?.username || '').toLowerCase().includes(searchStudent.toLowerCase()) || 
+                    (s?.email || '').toLowerCase().includes(searchStudent.toLowerCase())
+                  )
                   .map((stu) => (
-                    <tr key={stu.id} className="hover:bg-surface-low dark:hover:bg-zinc-800/60 group">
-                      <td className="px-6 py-4">
+                    <tr key={stu.id || stu.email} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60 transition-colors group">
+                      <td className="px-5 py-4 align-middle">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold font-display rounded-xs">
-                            {stu.avatarInitials}
+                          <div className="w-9 h-9 shrink-0 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-sm font-display rounded-xs shadow-xs">
+                            {stu.avatarInitials || (stu.name || 'ST').slice(0, 2).toUpperCase()}
                           </div>
-                          <div>
-                            <p className="font-bold text-black dark:text-white">{stu.name}</p>
-                            <p className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono">ID: {stu.id} • Registered: {stu.registeredDate}</p>
+                          <div className="min-w-0">
+                            <p className="font-bold text-black dark:text-white truncate max-w-[160px] text-xs leading-snug">
+                              {stu.name || stu.username || 'Aspirant'}
+                            </p>
+                            <p className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono truncate max-w-[160px]" title={stu.id}>
+                              ID: {stu.id ? (stu.id.length > 12 ? `${stu.id.slice(0, 10)}…` : stu.id) : '—'} • {stu.registeredDate || 'Sep 22, 2026'}
+                            </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-gray-600 dark:text-zinc-300">{stu.email}</td>
-                      <td className="px-6 py-4">
-                        <span className="border border-black dark:border-white/20 px-2 py-0.5 text-[10px] font-bold font-mono uppercase bg-[#fcfcfc] dark:bg-zinc-800 text-black dark:text-white">
-                          {stu.targetExam}
+                      <td className="px-5 py-4 align-middle font-mono text-xs text-gray-700 dark:text-zinc-300">
+                        <span className="truncate max-w-[210px] block" title={stu.email}>
+                          {stu.email}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="space-y-1.5">
-                          {stu.enrolledCourses.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {stu.enrolledCourses.map((c, i) => (
+                      <td className="px-5 py-4 align-middle text-center">
+                        <span className="inline-block whitespace-nowrap px-2.5 py-1 text-[11px] font-bold font-mono uppercase bg-gray-100 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 text-black dark:text-white rounded-xs">
+                          {stu.targetExam || 'CAT 2026'}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 align-middle">
+                        <div className="space-y-1.5 max-w-[280px]">
+                          {(stu.enrolledCourses || []).length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {(stu.enrolledCourses || []).map((c, i) => (
                                 <span
                                   key={`${stu.id}-${c}-${i}`}
-                                  className="inline-flex items-center gap-1 bg-surface-highest dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[10px] px-2 py-0.5 font-semibold rounded-xs"
+                                  className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[10px] px-2 py-0.5 font-medium rounded-xs"
                                 >
-                                  <span className="truncate max-w-[150px]">{c}</span>
+                                  <span className="truncate max-w-[140px] font-sans" title={c}>{c}</span>
                                   <button
                                     type="button"
                                     onClick={() => handleQuickRemoveCourse(stu, c)}
-                                    className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer text-xs font-bold leading-none ml-0.5"
+                                    className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer text-xs font-bold leading-none p-0.5 transition-colors"
                                     title={`Revoke access to "${c}"`}
                                     aria-label={`Revoke ${c}`}
                                   >
@@ -2345,67 +2323,68 @@ export default function AdminViews({
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu)}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white underline hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
                           >
-                            <span className="material-symbols-outlined text-[12px]">school</span>
-                            <span>{stu.enrolledCourses.length > 0 ? "Edit Courses" : "+ Assign Course"}</span>
+                            <span className="material-symbols-outlined text-[13px]">school</span>
+                            <span>{(stu.enrolledCourses || []).length > 0 ? "Edit Courses" : "+ Assign Course"}</span>
                           </button>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1.5 font-bold uppercase text-[10px] tracking-wider px-2 py-1 border ${
+                      <td className="px-5 py-4 align-middle text-center whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1.5 font-bold uppercase text-[10px] tracking-wider px-2.5 py-1 rounded-full border ${
                           (stu.verified || stu.status === "Active")
-                            ? "bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300 border-green-300 dark:border-green-800"
-                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800"
+                            ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-300 dark:border-green-800"
+                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
                         }`}>
-                          <span className={`w-2 h-2 rounded-full ${
+                          <span className={`w-1.5 h-1.5 rounded-full ${
                             (stu.verified || stu.status === "Active") ? "bg-green-600 dark:bg-green-400" : "bg-amber-500 animate-pulse"
                           }`}></span>
-                          {(stu.verified || stu.status === "Active") ? "Verified (Approved)" : "Pending Approval"}
+                          {(stu.verified || stu.status === "Active") ? "Verified (Active)" : "Pending Approval"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex justify-end items-center gap-2">
+                      <td className="px-5 py-4 align-middle text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu)}
-                            className="px-2.5 py-1.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer"
+                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                             title="Assign or revoke courses for this student"
                             aria-label="Manage Student Courses"
                           >
-                            <span className="material-symbols-outlined text-[14px] block">school</span>
-                            <span>Courses ({stu.enrolledCourses.length})</span>
+                            <span className="material-symbols-outlined text-[14px]">school</span>
+                            <span>Courses ({(stu.enrolledCourses || []).length})</span>
                           </button>
                           {!(stu.verified || stu.status === "Active") ? (
                             <button
                               type="button"
-                              onClick={() => handleApproveStudent(stu.email || stu.id, true)}
-                              className="px-3 py-1.5 border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer"
-                              title="Approve student login (sets verified: true in DB)"
+                              onClick={() => handleApproveStudent(stu.id || stu.uid || stu.email, true)}
+                              className="h-8 px-3 border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                              title="Approve student login (sets verified: true in DB and unlocks account)"
                               aria-label="Approve Login"
                             >
-                              <span className="material-symbols-outlined text-[14px] block">check_circle</span>
+                              <span className="material-symbols-outlined text-[14px]">check_circle</span>
                               <span>Approve Login</span>
                             </button>
                           ) : (
                             <button
                               type="button"
-                              onClick={() => handleApproveStudent(stu.email || stu.id, false)}
-                              className="px-2.5 py-1.5 border border-amber-600 dark:border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer"
-                              title="Revoke student login (sets verified: false in DB)"
+                              onClick={() => handleApproveStudent(stu.id || stu.uid || stu.email, false)}
+                              className="h-8 px-2.5 border border-amber-600 dark:border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                              title="Revoke student login (sets verified: false in DB and blocks sign-in)"
                               aria-label="Revoke Login"
                             >
-                              <span className="material-symbols-outlined text-[14px] block">block</span>
+                              <span className="material-symbols-outlined text-[14px]">block</span>
                               <span>Revoke</span>
                             </button>
                           )}
                           <button
-                            onClick={() => handleDeleteStudent(stu.id)}
-                            className="p-1.5 border border-red-600 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white transition-colors text-[10px] uppercase font-bold cursor-pointer"
+                            type="button"
+                            onClick={() => handleDeleteStudent(stu.id || stu.uid || stu.email)}
+                            className="h-8 w-8 border border-red-600 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center cursor-pointer rounded-xs"
                             title="Remove Student Record"
                             aria-label="Remove Student"
                           >
-                            <span className="material-symbols-outlined text-[16px] block">delete</span>
+                            <span className="material-symbols-outlined text-[15px]">delete</span>
                           </button>
                         </div>
                       </td>
@@ -2446,7 +2425,7 @@ export default function AdminViews({
                       required
                       value={newStudentEmail}
                       onChange={(e) => setNewStudentEmail(e.target.value)}
-                      placeholder="e.g. ayush@gmail.com"
+                      placeholder="e.g. student@iimaspirant.in"
                       className="w-full px-3 py-2 text-xs border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white rounded-sm outline-none font-mono"
                     />
                   </div>
@@ -2743,45 +2722,48 @@ export default function AdminViews({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
-                  {adminEvents
-                    .filter(e => e.type !== 'alumni')
-                    .map((evt) => (
-                      <tr key={evt._id} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60">
-                        <td className="p-3 whitespace-nowrap">
-                          <span className="font-bold text-black dark:text-white block">{evt.date}</span>
-                          <span className="text-[10px] text-gray-400 dark:text-zinc-500">{evt.time}</span>
-                        </td>
-                        <td className="p-3">
-                          <span className="font-bold text-black dark:text-white block">{evt.title}</span>
-                          <span className="text-[11px] text-gray-500 dark:text-zinc-400 font-sans line-clamp-1">{evt.description}</span>
-                        </td>
-                        <td className="p-3">
-                          <span className="text-[9px] font-bold uppercase border border-black dark:border-white/20 px-2 py-0.5 bg-surface-low dark:bg-zinc-800 text-black dark:text-white">
-                            {evt.category || evt.type}
-                          </span>
-                        </td>
-                        <td className="p-3 text-gray-600 dark:text-zinc-300">
-                          {evt.speaker?.name || "Official Convenor"}
-                        </td>
-                        <td className="p-3">
-                          {evt.meetLink ? (
-                            <a href={evt.meetLink} target="_blank" rel="noreferrer" className="text-black dark:text-white underline text-[11px]">
-                              Open Link
-                            </a>
-                          ) : (
-                            <span className="text-gray-400 dark:text-zinc-500">—</span>
-                          )}
-                        </td>
-                        <td className="p-3 text-right">
-                          <button
-                            onClick={() => handleDeleteEvent(evt._id)}
-                            className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                  {(adminEvents || [])
+                    .filter(e => e?.type !== 'alumni')
+                    .map((evt, eIdx) => {
+                      const eventId = evt?.id || evt?._id || `evt-${eIdx}`;
+                      return (
+                        <tr key={eventId} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60">
+                          <td className="p-3 whitespace-nowrap">
+                            <span className="font-bold text-black dark:text-white block">{evt.date}</span>
+                            <span className="text-[10px] text-gray-400 dark:text-zinc-500">{evt.time}</span>
+                          </td>
+                          <td className="p-3">
+                            <span className="font-bold text-black dark:text-white block">{evt.title}</span>
+                            <span className="text-[11px] text-gray-500 dark:text-zinc-400 font-sans line-clamp-1">{evt.description}</span>
+                          </td>
+                          <td className="p-3">
+                            <span className="text-[9px] font-bold uppercase border border-black dark:border-white/20 px-2 py-0.5 bg-surface-low dark:bg-zinc-800 text-black dark:text-white">
+                              {evt.category || evt.type}
+                            </span>
+                          </td>
+                          <td className="p-3 text-gray-600 dark:text-zinc-300">
+                            {evt.speaker?.name || "Official Convenor"}
+                          </td>
+                          <td className="p-3">
+                            {evt.meetLink ? (
+                              <a href={evt.meetLink} target="_blank" rel="noreferrer" className="text-black dark:text-white underline text-[11px]">
+                                Open Link
+                              </a>
+                            ) : (
+                              <span className="text-gray-400 dark:text-zinc-500">—</span>
+                            )}
+                          </td>
+                          <td className="p-3 text-right">
+                            <button
+                              onClick={() => handleDeleteEvent(eventId)}
+                              className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                 </tbody>
               </table>
             </div>
@@ -2812,70 +2794,73 @@ export default function AdminViews({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {adminEvents
-              .filter(e => e.type === 'alumni')
-              .map((session) => (
-                <div key={session._id} className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-6 space-y-4 flex flex-col justify-between text-black dark:text-white">
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-black text-sm border border-black dark:border-white/20 shrink-0">
-                          {session.speaker?.avatarInitials || "IM"}
+            {(adminEvents || [])
+              .filter(e => e?.type === 'alumni')
+              .map((session, sIdx) => {
+                const sessionId = session?.id || session?._id || `session-${sIdx}`;
+                return (
+                  <div key={sessionId} className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-6 space-y-4 flex flex-col justify-between text-black dark:text-white">
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-black text-sm border border-black dark:border-white/20 shrink-0">
+                            {session.speaker?.avatarInitials || "IM"}
+                          </div>
+                          <div>
+                            <h4 className="font-display font-black text-sm uppercase text-black dark:text-white leading-tight">
+                              {session.speaker?.name}
+                            </h4>
+                            <p className="text-[11px] font-mono text-gray-500 dark:text-zinc-400">{session.speaker?.role}</p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-display font-black text-sm uppercase text-black dark:text-white leading-tight">
-                            {session.speaker?.name}
-                          </h4>
-                          <p className="text-[11px] font-mono text-gray-500 dark:text-zinc-400">{session.speaker?.role}</p>
-                        </div>
+                        <span className="text-[9px] font-bold font-mono border border-black dark:border-white/20 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-200 px-2 py-0.5 uppercase">
+                          {session.speaker?.school || "IIM"}
+                        </span>
                       </div>
-                      <span className="text-[9px] font-bold font-mono border border-black dark:border-white/20 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-200 px-2 py-0.5 uppercase">
-                        {session.speaker?.school || "IIM"}
-                      </span>
+
+                      <div className="flex flex-wrap gap-2 font-mono text-[10px]">
+                        <span className="bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 font-bold">
+                          {session.speaker?.catScore || "99+ %ile"}
+                        </span>
+                        <span className="border border-gray-300 dark:border-zinc-700 px-2 py-0.5 text-gray-600 dark:text-zinc-300">
+                          {session.speaker?.batch || "Alumni"}
+                        </span>
+                        <span className="border border-black dark:border-white/20 px-2 py-0.5 font-bold uppercase text-black dark:text-white">
+                          {session.category}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="font-display font-bold text-sm uppercase text-black dark:text-white">
+                          {session.title}
+                        </h3>
+                        <p className="text-xs text-gray-600 dark:text-zinc-300 font-sans mt-1 line-clamp-2">
+                          {session.description}
+                        </p>
+                      </div>
+
+                      <div className="border-t border-gray-100 dark:border-zinc-800 pt-2 flex items-center justify-between text-xs font-mono text-gray-600 dark:text-zinc-400">
+                        <span>{session.date} • {session.time}</span>
+                        <span className="font-bold text-black dark:text-white">{session.rsvps?.length || 0} RSVPs</span>
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 font-mono text-[10px]">
-                      <span className="bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 font-bold">
-                        {session.speaker?.catScore || "99+ %ile"}
-                      </span>
-                      <span className="border border-gray-300 dark:border-zinc-700 px-2 py-0.5 text-gray-600 dark:text-zinc-300">
-                        {session.speaker?.batch || "Alumni"}
-                      </span>
-                      <span className="border border-black dark:border-white/20 px-2 py-0.5 font-bold uppercase text-black dark:text-white">
-                        {session.category}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display font-bold text-sm uppercase text-black dark:text-white">
-                        {session.title}
-                      </h3>
-                      <p className="text-xs text-gray-600 dark:text-zinc-300 font-sans mt-1 line-clamp-2">
-                        {session.description}
-                      </p>
-                    </div>
-
-                    <div className="border-t border-gray-100 dark:border-zinc-800 pt-2 flex items-center justify-between text-xs font-mono text-gray-600 dark:text-zinc-400">
-                      <span>{session.date} • {session.time}</span>
-                      <span className="font-bold text-black dark:text-white">{session.rsvps?.length || 0} RSVPs</span>
+                    <div className="border-t border-black dark:border-white/20 pt-3 flex justify-between items-center">
+                      {session.meetLink ? (
+                        <a href={session.meetLink} target="_blank" rel="noreferrer" className="text-xs font-mono font-bold underline text-black dark:text-white hover:text-gray-600 dark:hover:text-zinc-300">
+                          Room Link ➔
+                        </a>
+                      ) : <span />}
+                      <button
+                        onClick={() => handleDeleteEvent(sessionId)}
+                        className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[10px] font-bold uppercase font-mono cursor-pointer"
+                      >
+                        Delete Session
+                      </button>
                     </div>
                   </div>
-
-                  <div className="border-t border-black dark:border-white/20 pt-3 flex justify-between items-center">
-                    {session.meetLink ? (
-                      <a href={session.meetLink} target="_blank" rel="noreferrer" className="text-xs font-mono font-bold underline text-black dark:text-white hover:text-gray-600 dark:hover:text-zinc-300">
-                        Room Link ➔
-                      </a>
-                    ) : <span />}
-                    <button
-                      onClick={() => handleDeleteEvent(session._id)}
-                      className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[10px] font-bold uppercase font-mono cursor-pointer"
-                    >
-                      Delete Session
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
           </div>
         </div>
       )}
@@ -2914,7 +2899,7 @@ export default function AdminViews({
                 id="admin-email-input"
                 type="email"
                 required
-                placeholder="e.g. aspirant@iim.in"
+                placeholder="e.g. admin@iimaspirant.in"
                 aria-label="Administrator Email"
                 value={adminEmailInput}
                 onChange={(e) => setAdminEmailInput(e.target.value)}
@@ -3087,7 +3072,7 @@ export default function AdminViews({
               </div>
               <div>
                 <label htmlFor="evt-link-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Meeting / External Link (Optional)</label>
-                <input id="evt-link-input" type="url" value={newEventLink} onChange={(e) => setNewEventLink(e.target.value)} placeholder="https://..." aria-label="Meeting / External Link" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
+                <input id="evt-link-input" type="url" value={newEventLink} onChange={(e) => setNewEventLink(e.target.value)} placeholder="https://iimaspirant.in/events/live-session" aria-label="Meeting / External Link" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <button type="submit" className="w-full bg-black dark:bg-white text-white dark:text-black py-2.5 font-bold uppercase tracking-widest mt-2 hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors">
                 Save Milestone to Database

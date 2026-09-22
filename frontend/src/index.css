@@ -188,4 +188,21 @@ div[class*="border"]:has(> img) {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Exam Content Security & Anti-Print */
+@media print {
+  html, body {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+.protected-exam-zone {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+
 

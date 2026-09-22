@@ -113,7 +113,7 @@ export default function CheckoutPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. ayush@gmail.com"
+                  placeholder="e.g. student@iimaspirant.in"
                   className="w-full border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 text-black dark:text-white p-3 text-xs outline-none focus:border-2 font-mono"
                 />
               </div>

@@ -1,21 +1,45 @@
 import React, { useState } from 'react';
+import { loginUser, registerUser, resetUserPassword, signInWithGoogle } from '../services/firebaseService';
 
 export default function LocalAuthCard({ onLocalSignIn, setView }) {
   const [isSignUp, setIsSignUp] = useState(false);
-  const [isPendingApproval, setIsPendingApproval] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  
-  // These were the OTP email verification functionality
-  /*
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const [otp, setOtp] = useState('');
-  */
-  
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+
+  const resetForm = () => {
+    setName('');
+    setEmail('');
+    setPassword('');
+    setError('');
+    setMessage('');
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setMessage('');
+    setLoading(true);
+    try {
+      const userProfile = await signInWithGoogle();
+      resetForm();
+      if (onLocalSignIn) {
+        onLocalSignIn(userProfile.username || 'Aspirant', userProfile.email);
+      }
+      if (setView) {
+        setView('dashboard');
+      }
+    } catch (err) {
+      console.error('Google sign-in error:', err);
+      if (err.code !== 'auth/popup-closed-by-user') {
+        setError(err.message || 'Google sign-in failed. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -24,46 +48,27 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-      });
+      const userProfile = await loginUser(email, password);
+      const userEmail = userProfile.email || email;
+      const userName = userProfile.username || 'Aspirant';
+      resetForm();
 
-      let data = {};
-      const contentType = response.headers.get('content-type');
-      if (contentType && contentType.includes('application/json')) {
-        data = await response.json();
-      }
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed. Please check your credentials.');
-      }
-
-      if (!data.user) {
-        throw new Error(data.message || 'Server did not return user details. Please check your connection to backend.');
-      }
-
-      // Store tokens
-      if (data.accessToken) {
-        localStorage.setItem('accessToken', data.accessToken);
-      }
-      if (data.refreshToken) {
-        localStorage.setItem('refreshToken', data.refreshToken);
-      }
-
-      // Sync user context
       if (onLocalSignIn) {
-        onLocalSignIn(data.user.username || 'Aspirant', data.user.email || email);
+        onLocalSignIn(userName, userEmail);
       }
 
       if (setView) {
         setView('dashboard');
       }
     } catch (err) {
-      setError(err.message);
+      console.error('Login error:', err);
+      let errMsg = err.message || 'Login failed. Please check your credentials.';
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        errMsg = 'Invalid email or password. Please verify your credentials.';
+      } else if (err.code === 'auth/too-many-requests') {
+        errMsg = 'Access to this account has been temporarily disabled due to many failed login attempts. You can reset your password or try again later.';
+      }
+      setError(errMsg);
     } finally {
       setLoading(false);
     }
@@ -73,84 +78,68 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
     e.preventDefault();
     setError('');
     setMessage('');
-    setLoading(true);
 
-    try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: name.trim(),
-          email: email.trim().toLowerCase(),
-          password,
-        }),
-      });
-
-      let data = {};
-      const contentType = response.headers.get('content-type');
-      if (contentType && contentType.includes('application/json')) {
-        data = await response.json();
-      }
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Registration failed.');
-      }
-
-      // Transition to pending approval state
-      setIsPendingApproval(true);
-      setMessage(data.message || 'Registration submitted! Please wait, you will be approved by our team and we will let you know through mail.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+    if (!name.trim()) {
+      setError('Please enter your full name.');
+      return;
     }
-  };
+    if (!email || !email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
 
-  // These were the OTP email verification functionality
-  /*
-  const handleVerifyOtp = async (e) => {
-    e.preventDefault();
-    setError('');
-    setMessage('');
     setLoading(true);
-
     try {
-      const response = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          otp: otp.trim(),
-        }),
+      await registerUser(name, email, password, { 
+        status: 'Pending', 
+        verified: false,
+        autoLogin: false 
       });
 
-      let data = {};
-      const contentType = response.headers.get('content-type');
-      if (contentType && contentType.includes('application/json')) {
-        data = await response.json();
-      }
-
-      if (!response.ok) {
-        throw new Error(data.message || 'OTP verification failed.');
-      }
-
-      alert('Email verified successfully! You can now log in.');
-      setIsVerifyingOtp(false);
-      setIsSignUp(false);
+      // Clear sensitive fields and switch to sign in mode with clean guidance
+      const registeredEmail = email.trim();
       setPassword('');
-      setOtp('');
-      setMessage('');
+      setName('');
+      setIsSignUp(false);
+
+      setMessage(
+        `Registration submitted successfully for ${registeredEmail}! Your account is currently pending administrator approval. Please remember your login credentials. Once an administrator approves your access in the Student Directory, you will be able to sign in immediately.`
+      );
     } catch (err) {
-      setError(err.message);
+      console.error('Registration error:', err);
+      let errMsg = err.message || 'Registration failed.';
+      if (err.code === 'auth/email-already-in-use') {
+        errMsg = 'This email address is already registered. Please sign in with your password.';
+        setIsSignUp(false);
+      } else if (err.code === 'auth/weak-password') {
+        errMsg = 'Password should be at least 6 characters.';
+      }
+      setError(errMsg);
     } finally {
       setLoading(false);
     }
   };
-  */
+
+  const handleForgotPassword = async () => {
+    if (!email || !email.includes('@')) {
+      setError('Please enter your email address above to receive a password reset link.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await resetUserPassword(email);
+      setMessage(`Password reset link sent to ${email}. Please check your inbox.`);
+    } catch (err) {
+      setError(err.message || 'Failed to send password reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="py-12 flex flex-col justify-center items-center px-4 sm:px-6 w-full max-w-md mx-auto animate-fadeIn">
@@ -168,211 +157,175 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
       <div className="w-full border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 md:p-10 space-y-6 text-left transition-colors">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-black dark:text-white tracking-tight">
-            {isPendingApproval ? 'Registration Submitted' : isSignUp ? 'Create Account' : 'Welcome Back'}
+            {isSignUp ? 'Create Aspirant Account' : 'Welcome Back'}
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {isPendingApproval 
-              ? 'Your application is awaiting team review.' 
-              : isSignUp 
-                ? 'Sign up to start your preparation.' 
-                : 'Sign in to continue your preparation.'}
+            {isSignUp 
+              ? 'Register your student credentials for administrative review & enrollment.' 
+              : 'Sign in to access your CAT preparation dashboard & mocks.'}
           </p>
         </div>
 
         {/* Global Error Banner */}
         {error && (
-          <div className="p-3 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 text-xs font-mono">
-            ⚠️ {error}
+          <div className="p-3.5 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-mono leading-relaxed space-y-1">
+            <div className="flex items-center gap-1.5 font-bold uppercase text-[10px] text-red-800 dark:text-red-300">
+              <span className="material-symbols-outlined text-[15px]">error</span>
+              <span>Authentication Notice</span>
+            </div>
+            <p>{error}</p>
           </div>
         )}
 
-        {/* Global Info/Success Banner */}
+        {/* Global Success / Pending Approval Banner */}
         {message && (
-          <div className="p-3 border border-black dark:border-white/20 bg-gray-50 dark:bg-zinc-900 text-black dark:text-white text-xs font-mono">
-            ℹ️ {message}
+          <div className="p-4 border-2 border-black dark:border-white/30 bg-amber-50 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200 text-xs font-mono leading-relaxed space-y-2">
+            <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] text-amber-900 dark:text-amber-300 tracking-wider">
+              <span className="material-symbols-outlined text-[18px]">verified</span>
+              <span>Account Registration Submitted</span>
+            </div>
+            <p className="text-xs font-sans text-gray-800 dark:text-gray-200">
+              {message}
+            </p>
+            <div className="pt-1.5 border-t border-amber-200 dark:border-amber-900/60 text-[10px] font-mono text-amber-800 dark:text-amber-400">
+              💡 Tip: Remember your password. You will receive immediate access once approved.
+            </div>
           </div>
         )}
 
-        {isPendingApproval ? (
-          /* Pending Team Approval View */
-          <div className="space-y-6 text-center animate-fadeIn py-2">
-            <div className="mx-auto w-14 h-14 bg-yellow-50 dark:bg-yellow-950/50 border-2 border-black dark:border-yellow-500 flex items-center justify-center">
-              <span className="material-symbols-outlined text-3xl text-black dark:text-yellow-400">hourglass_top</span>
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest bg-yellow-100 dark:bg-yellow-950 text-yellow-900 dark:text-yellow-300 border border-yellow-400 dark:border-yellow-600 px-2.5 py-0.5 inline-block">
-                Approval Pending
-              </span>
-              <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">
-                Under Review By Our Team
-              </h3>
-              <p className="text-xs text-gray-600 dark:text-gray-400 font-sans leading-relaxed max-w-sm mx-auto">
-                Please wait, your account will be reviewed and approved by our team. We will let you know through mail once your access is activated.
-              </p>
-            </div>
-
-            {/* Remember Credentials Banner */}
-            <div className="border border-black dark:border-yellow-600/40 bg-yellow-50 dark:bg-yellow-950/30 p-3.5 text-left font-mono text-xs flex items-start gap-2.5">
-              <span className="material-symbols-outlined text-black dark:text-yellow-400 text-base shrink-0 mt-0.5">key</span>
-              <div>
-                <p className="font-bold uppercase tracking-wider text-black dark:text-yellow-300 text-[11px]">Important Notice</p>
-                <p className="text-gray-800 dark:text-gray-300 text-[11px] font-sans mt-0.5 leading-snug">
-                  Till that time, please remember your credentials (email &amp; password) so you can sign in once your account is activated.
-                </p>
-              </div>
-            </div>
-
-            <div className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 p-4 text-left font-mono text-xs space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 uppercase text-[10px]">Aspirant:</span>
-                <span className="font-bold text-black dark:text-white">{name || "Registered Aspirant"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 uppercase text-[10px]">Email ID:</span>
-                <span className="font-bold text-black dark:text-white">{email}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500 dark:text-gray-400 uppercase text-[10px]">Status:</span>
-                <span className="font-bold text-yellow-800 dark:text-yellow-400">Pending Approval ⏳</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsPendingApproval(false);
-                setIsSignUp(false);
-                setPassword('');
-                setMessage('');
-                setError('');
-              }}
-              className="w-full bg-black dark:bg-white text-white dark:text-black py-3.5 font-bold uppercase tracking-widest text-xs hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98] border border-black dark:border-white/20 font-mono cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-              <span>Back to Sign In</span>
-            </button>
-          </div>
-        ) : (
-          /* Sign In or Sign Up Form */
-          <form onSubmit={isSignUp ? handleRegister : handleSignIn} className="space-y-4">
-            {isSignUp && (
-              <div className="space-y-1.5">
-                <label htmlFor="local-auth-name" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  Full Name
-                </label>
-                <input
-                  id="local-auth-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  placeholder="John Doe"
-                  aria-label="Full Name"
-                  className="w-full p-3 border border-black dark:border-zinc-700 text-xs font-mono outline-none bg-white dark:bg-zinc-900 text-black dark:text-white focus:bg-gray-50 dark:focus:bg-zinc-800 transition-colors"
-                  disabled={loading}
-                />
-              </div>
-            )}
-
+        {/* Sign In or Sign Up Form */}
+        <form onSubmit={isSignUp ? handleRegister : handleSignIn} className="space-y-4">
+          {isSignUp && (
             <div className="space-y-1.5">
-              <label htmlFor="local-auth-email" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Email Address
+              <label htmlFor="local-auth-name" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Full Name
               </label>
               <input
-                id="local-auth-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="local-auth-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
-                placeholder="aspirant@iim.ac.in"
-                aria-label="Email Address"
+                placeholder="e.g. Ayush Mishra"
+                aria-label="Full Name"
                 className="w-full p-3 border border-black dark:border-zinc-700 text-xs font-mono outline-none bg-white dark:bg-zinc-900 text-black dark:text-white focus:bg-gray-50 dark:focus:bg-zinc-800 transition-colors"
                 disabled={loading}
               />
             </div>
+          )}
 
-            <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
-                <label htmlFor="local-auth-password" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  Password
-                </label>
-                {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={() => alert("Password reset is disabled for local demo profiles.")}
-                    className="text-[9px] font-semibold text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white underline cursor-pointer"
-                    disabled={loading}
-                  >
-                    Forgot?
-                  </button>
-                )}
-              </div>
-              <input
-                id="local-auth-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                placeholder="••••••••"
-                aria-label="Password"
-                className="w-full p-3 border border-black dark:border-zinc-700 text-xs font-mono outline-none bg-white dark:bg-zinc-900 text-black dark:text-white focus:bg-gray-50 dark:focus:bg-zinc-800 transition-colors"
-                disabled={loading}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-black dark:bg-white text-white dark:text-black py-3.5 font-bold uppercase tracking-widest text-xs hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98] border border-black dark:border-white/20 font-mono cursor-pointer flex items-center justify-center"
+          <div className="space-y-1.5">
+            <label htmlFor="local-auth-email" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              Email Address
+            </label>
+            <input
+              id="local-auth-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="aspirant@iimaspirant.in"
+              aria-label="Email Address"
+              className="w-full p-3 border border-black dark:border-zinc-700 text-xs font-mono outline-none bg-white dark:bg-zinc-900 text-black dark:text-white focus:bg-gray-50 dark:focus:bg-zinc-800 transition-colors"
               disabled={loading}
-            >
-              {loading 
-                ? (isSignUp ? 'REGISTERING...' : 'SIGNING IN...') 
-                : (isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN')}
-            </button>
-          </form>
-        )}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex justify-between items-center">
+              <label htmlFor="local-auth-password" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Password
+              </label>
+              {!isSignUp && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="text-[9px] font-semibold text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white underline cursor-pointer"
+                  disabled={loading}
+                >
+                  Forgot?
+                </button>
+              )}
+            </div>
+            <input
+              id="local-auth-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="••••••••"
+              aria-label="Password"
+              className="w-full p-3 border border-black dark:border-zinc-700 text-xs font-mono outline-none bg-white dark:bg-zinc-900 text-black dark:text-white focus:bg-gray-50 dark:focus:bg-zinc-800 transition-colors"
+              disabled={loading}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-black dark:bg-white text-white dark:text-black py-3.5 font-bold uppercase tracking-widest text-xs hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98] border border-black dark:border-white/20 font-mono cursor-pointer flex items-center justify-center gap-2"
+            disabled={loading}
+          >
+            {loading 
+              ? (isSignUp ? 'REGISTERING ACCOUNT…' : 'SIGNING IN…') 
+              : (isSignUp ? 'REGISTER STUDENT ACCOUNT ➔' : 'SIGN IN')}
+          </button>
+
+          <div className="relative flex py-2 items-center">
+            <div className="flex-grow border-t border-gray-300 dark:border-zinc-700"></div>
+            <span className="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-widest text-gray-400">OR</span>
+            <div className="flex-grow border-t border-gray-300 dark:border-zinc-700"></div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="w-full bg-white dark:bg-zinc-900 text-black dark:text-white py-3 border border-black dark:border-zinc-700 font-mono text-xs font-bold uppercase tracking-wider hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98]"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+        </form>
 
         {/* Auth Toggle Link */}
-        {!isPendingApproval && (
-          <div className="text-center pt-2 text-xs font-sans">
-            {isSignUp ? (
-              <>
-                <span className="text-gray-500 dark:text-gray-400">Already have an account? </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp(false);
-                    setName('');
-                    setError('');
-                    setMessage('');
-                  }}
-                  className="font-bold underline hover:text-gray-700 dark:hover:text-gray-300 text-black dark:text-white cursor-pointer"
-                  disabled={loading}
-                >
-                  Sign In
-                </button>
-              </>
-            ) : (
-              <>
-                <span className="text-gray-500 dark:text-gray-400">New to the platform? </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp(true);
-                    setName('');
-                    setError('');
-                    setMessage('');
-                  }}
-                  className="font-bold underline hover:text-gray-700 dark:hover:text-gray-300 text-black dark:text-white cursor-pointer"
-                  disabled={loading}
-                >
-                  Create Account
-                </button>
-              </>
-            )}
-          </div>
-        )}
+        <div className="text-center pt-2 text-xs font-sans">
+          {isSignUp ? (
+            <>
+              <span className="text-gray-500 dark:text-gray-400">Already have an account? </span>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setIsSignUp(false);
+                }}
+                className="font-bold underline hover:text-gray-700 dark:hover:text-gray-300 text-black dark:text-white cursor-pointer"
+                disabled={loading}
+              >
+                Sign In
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="text-gray-500 dark:text-gray-400">New to the platform? </span>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setIsSignUp(true);
+                }}
+                className="font-bold underline hover:text-gray-700 dark:hover:text-gray-300 text-black dark:text-white cursor-pointer"
+                disabled={loading}
+              >
+                Create Account
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Quote Banner */}

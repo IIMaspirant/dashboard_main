@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import LocalAuthCard from './LocalAuthCard.jsx';
 import StudentDashboard from './StudentDashboard.jsx';
+import ExamWatermark from './ExamWatermark.jsx';
+import ScreenShield from './ScreenShield.jsx';
 // These were the clerk functionality
 // import { SignIn, SignUp, useUser } from '@clerk/clerk-react';
 
@@ -1476,8 +1478,16 @@ export default function AspirantViews({
 
       {/* VIEW 6: EXAM ENVIRONMENT COMPUTER-BASED TEST ENGINE */}
       {view === 'exam' && isUserSignedIn && activeMock && (
-        <div className="fixed inset-0 z-50 h-screen h-[100dvh] w-screen max-w-[100vw] flex flex-col justify-between overflow-hidden font-sans bg-white select-none animate-fadeIn">
-          {/* Flash Warning Banner */}
+        <ScreenShield 
+          isActive={true} 
+          user={currentUser} 
+          onFocusLost={(count) => setFlashWarning(`⚠️ Focus Warning: Window switch detected (${count} times). Copying, DevTools, & screenshots are actively proctored.`)}
+        >
+          <div className="fixed inset-0 z-50 h-screen h-[100dvh] w-screen max-w-[100vw] flex flex-col justify-between overflow-hidden font-sans bg-white select-none animate-fadeIn protected-exam-zone">
+            {/* Dynamic Anti-Piracy Watermark */}
+            <ExamWatermark user={currentUser} />
+
+            {/* Flash Warning Banner */}
           {flashWarning && (
             <div className="bg-[#eb3b3b] text-white px-4 py-2 text-xs font-bold font-mono text-center border-b border-white animate-pulse shrink-0">
               {flashWarning}
@@ -2225,12 +2235,15 @@ export default function AspirantViews({
             </div>
           )}
         </div>
+      </ScreenShield>
       )}
 
       {/* VIEW 7: TEST ANALYSIS & SCORE SUMMARY */}
       {view === 'analysis' && isUserSignedIn && testScoreMetrics && activeMock && (
-        <div className="p-6 md:p-12 max-w-[950px] mx-auto w-full space-y-8 animate-fadeIn text-black dark:text-white">
-          <header className="text-center space-y-2">
+        <ScreenShield isActive={true} user={currentUser}>
+          <div className="relative p-6 md:p-12 max-w-[950px] mx-auto w-full space-y-8 animate-fadeIn text-black dark:text-white protected-exam-zone">
+            <ExamWatermark user={currentUser} />
+            <header className="text-center space-y-2">
             <span className="material-symbols-outlined text-4xl text-black dark:text-yellow-400">emoji_events</span>
             <h1 className="font-display font-black text-2xl md:text-3xl uppercase tracking-tight text-black dark:text-white">Attempt Assessment Summary</h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">Detailed performance metric review for {activeMock.title}</p>
@@ -2452,6 +2465,7 @@ export default function AspirantViews({
             </button>
           </div>
         </div>
+      </ScreenShield>
       )}
 
       {/* VIEW 8: STUDENT DASHBOARD & COMMAND CENTER */}

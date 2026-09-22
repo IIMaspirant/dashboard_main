@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { INITIAL_COURSES } from '../data.js';
 import { checkIsApprovedAdmin } from '../utils/adminUtils.js';
+import { fetchEvents as getFirebaseEvents, fetchLeaderboard as getFirebaseLeaderboard, rsvpEvent, fetchCounter } from '../services/firebaseService.js';
 
 const EMPTY_ARRAY = [];
 
@@ -79,16 +80,13 @@ export default function StudentDashboard({
   const [mockSearch, setMockSearch] = useState('');
   const [mockTypeFilter, setMockTypeFilter] = useState('All');
 
-  // Fetch Events from MongoDB
+  // Fetch Events from Firestore
   const fetchEvents = async () => {
     setEventsLoading(true);
     try {
-      const res = await fetch('/api/events');
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.events)) {
-          setEvents(data.events);
-        }
+      const data = await getFirebaseEvents();
+      if (Array.isArray(data)) {
+        setEvents(data);
       }
     } catch (err) {
       console.error('Failed to fetch events:', err);
@@ -97,16 +95,13 @@ export default function StudentDashboard({
     }
   };
 
-  // Fetch Leaderboard from MongoDB
+  // Fetch Leaderboard from Firestore
   const fetchLeaderboard = async () => {
     setLeaderboardLoading(true);
     try {
-      const res = await fetch('/api/user/leaderboard');
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.leaderboard)) {
-          setLeaderboard(data.leaderboard);
-        }
+      const list = await getFirebaseLeaderboard();
+      if (Array.isArray(list)) {
+        setLeaderboard(list);
       }
     } catch (err) {
       console.error('Failed to fetch leaderboard:', err);
@@ -140,25 +135,12 @@ export default function StudentDashboard({
     }
     setRsvpPendingId(eventId);
     try {
-      const res = await fetch('/api/events/rsvp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ eventId, email: userEmail })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.event) {
-          setEvents(prev => prev.map(ev => ev._id === eventId ? data.event : ev));
-          setNotificationMsg({ type: 'success', text: data.message });
-          setTimeout(() => setNotificationMsg(null), 4000);
-        }
-      } else {
-        const data = await res.json().catch(() => ({}));
-        setNotificationMsg({ type: 'error', text: data.message || 'Failed to update RSVP' });
-        setTimeout(() => setNotificationMsg(null), 4000);
-      }
+      await rsvpEvent(eventId, { email: userEmail, name: userName });
+      setEvents(prev => prev.map(ev => (ev.id === eventId || ev._id === eventId) ? { ...ev, attendees: (ev.attendees || 0) + 1 } : ev));
+      setNotificationMsg({ type: 'success', text: 'RSVP confirmed successfully!' });
+      setTimeout(() => setNotificationMsg(null), 4000);
     } catch (err) {
-      setNotificationMsg({ type: 'error', text: 'Network error processing RSVP' });
+      setNotificationMsg({ type: 'error', text: 'Failed to record RSVP in Firestore' });
       setTimeout(() => setNotificationMsg(null), 4000);
     } finally {
       setRsvpPendingId(null);
@@ -173,14 +155,13 @@ export default function StudentDashboard({
     ? userName.trim().split(/\s+/).filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AS'
     : 'AS';
 
-  // National CAT Exam Countdown (dynamically synchronized with Admin setting)
+  // National CAT Exam Countdown
   const [targetDateStr, setTargetDateStr] = useState('2026-11-29T08:30:00+05:30');
   const [targetExamName, setTargetExamName] = useState('CAT 2026');
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0 });
 
   useEffect(() => {
-    fetch('/api/settings/counter')
-      .then(res => res.json())
+    fetchCounter()
       .then(data => {
         if (data?.targetDate) setTargetDateStr(data.targetDate);
         if (data?.examName) setTargetExamName(data.examName);
@@ -1294,7 +1275,7 @@ export default function StudentDashboard({
                     {leaderboard[1]?.name || 'Pending Mock'}
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs">
-                    <span className="font-bold text-black dark:text-white">{leaderboard[1]?.percentage || 0}% Score</span>
+                    <span className="font-bold text-black dark:text-white">{leaderboard[1]?.percentage || 0}% Cumulative</span>
                     <span className={`px-1.5 py-0.2 border text-[10px] font-bold rounded-xs ${
                       (leaderboard[1]?.improvementRate || 0) >= 0 ? 'bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-300 border-green-400' : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-400'
                     }`}>
@@ -1302,7 +1283,7 @@ export default function StudentDashboard({
                     </span>
                   </div>
                   <p className="text-[10px] font-mono text-gray-400">
-                    {leaderboard[1]?.percentile ? `${leaderboard[1].percentile}%ile` : '--'} • Score: {leaderboard[1]?.score || 0}/198
+                    {leaderboard[1]?.percentile ? `${leaderboard[1].percentile}%ile` : '--'} • Total: {leaderboard[1]?.score || 0}/{leaderboard[1]?.maxScore || 198} pts ({leaderboard[1]?.totalAttempts || 1} Mocks)
                   </p>
                 </div>
 
@@ -1318,13 +1299,13 @@ export default function StudentDashboard({
                     {leaderboard[0]?.name || 'Top Aspirant'}
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs sm:text-sm">
-                    <span className="font-bold text-yellow-400">{leaderboard[0]?.percentage || 0}% Score</span>
+                    <span className="font-bold text-yellow-400">{leaderboard[0]?.percentage || 0}% Cumulative</span>
                     <span className="px-2 py-0.5 border text-[10px] font-bold bg-green-900 text-green-300 border-green-500 rounded-xs">
                       Δ {leaderboard[0]?.improvementText || 'Baseline'}
                     </span>
                   </div>
                   <p className="text-xs font-mono text-gray-400">
-                    {leaderboard[0]?.percentile ? `${leaderboard[0].percentile}%ile` : '99.9%ile'} • Score: {leaderboard[0]?.score || 0}/198 • Accuracy: {leaderboard[0]?.accuracy || 0}%
+                    {leaderboard[0]?.percentile ? `${leaderboard[0].percentile}%ile` : '99.9%ile'} • Total: {leaderboard[0]?.score || 0}/{leaderboard[0]?.maxScore || 198} pts ({leaderboard[0]?.totalAttempts || 1} Mocks) • Accuracy: {leaderboard[0]?.accuracy || 0}%
                   </p>
                 </div>
 
@@ -1340,7 +1321,7 @@ export default function StudentDashboard({
                     {leaderboard[2]?.name || 'Pending Mock'}
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs">
-                    <span className="font-bold text-black dark:text-white">{leaderboard[2]?.percentage || 0}% Score</span>
+                    <span className="font-bold text-black dark:text-white">{leaderboard[2]?.percentage || 0}% Cumulative</span>
                     <span className={`px-1.5 py-0.2 border text-[10px] font-bold rounded-xs ${
                       (leaderboard[2]?.improvementRate || 0) >= 0 ? 'bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-300 border-green-400' : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-400'
                     }`}>
@@ -1348,7 +1329,7 @@ export default function StudentDashboard({
                     </span>
                   </div>
                   <p className="text-[10px] font-mono text-gray-400">
-                    {leaderboard[2]?.percentile ? `${leaderboard[2].percentile}%ile` : '--'} • Score: {leaderboard[2]?.score || 0}/198
+                    {leaderboard[2]?.percentile ? `${leaderboard[2].percentile}%ile` : '--'} • Total: {leaderboard[2]?.score || 0}/{leaderboard[2]?.maxScore || 198} pts ({leaderboard[2]?.totalAttempts || 1} Mocks)
                   </p>
                 </div>
               </div>
@@ -1360,7 +1341,7 @@ export default function StudentDashboard({
                     <span className="material-symbols-outlined text-yellow-700 dark:text-yellow-400 text-2xl shrink-0">military_tech</span>
                     <div>
                       <p className="font-bold text-black dark:text-white uppercase">Your Current Standings</p>
-                      <p className="text-gray-600 dark:text-gray-300">You are currently ranked <span className="font-bold text-black dark:text-white">#{myRank}</span> out of {leaderboard.length} aspirants nationwide based on Percentage & Improvement.</p>
+                      <p className="text-gray-600 dark:text-gray-300">You are currently ranked <span className="font-bold text-black dark:text-white">#{myRank}</span> out of {leaderboard.length} aspirants nationwide based on Cumulative Multi-Mock Score & Improvement.</p>
                     </div>
                   </div>
                   <button
@@ -1379,7 +1360,7 @@ export default function StudentDashboard({
                     <h3 className="font-display font-black text-base sm:text-lg uppercase tracking-tight text-black dark:text-white">
                       All-India Aspirant Leaderboard
                     </h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">Live database rankings calculated on Percentage & Improvement.</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">Live database rankings calculated across cumulative mock test attempts and trajectory progress.</p>
                   </div>
                   <div className="flex items-center gap-2 sm:gap-3">
                     <input
@@ -1405,7 +1386,7 @@ export default function StudentDashboard({
 
                 {leaderboardLoading ? (
                   <div className="p-12 text-center text-xs font-mono text-gray-500 dark:text-gray-400">
-                    Syncing live leaderboard from MongoDB...
+                    Syncing live cumulative leaderboard from database...
                   </div>
                 ) : (
                   <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
@@ -1419,11 +1400,11 @@ export default function StudentDashboard({
                           <th className="p-3">Rank</th>
                           <th className="p-3">Aspirant</th>
                           <th className="p-3">Cohort</th>
-                          <th className="p-3">Benchmark Mock</th>
-                          <th className="p-3 text-right">Score</th>
-                          <th className="p-3 text-right">Percentage</th>
-                          <th className="p-3 text-center">Improvement</th>
-                          <th className="p-3 text-right">Accuracy</th>
+                          <th className="p-3">Mocks Attempted & Benchmark</th>
+                          <th className="p-3 text-right">Cumulative Score</th>
+                          <th className="p-3 text-right">Avg %</th>
+                          <th className="p-3 text-center">Trajectory / Progress</th>
+                          <th className="p-3 text-right">Avg Accuracy</th>
                           <th className="p-3 text-right">Percentile</th>
                           <th className="p-3 text-right">Role</th>
                         </tr>
@@ -1448,14 +1429,23 @@ export default function StudentDashboard({
                                 {row.rank === 1 ? '🥇 #1' : row.rank === 2 ? '🥈 #2' : row.rank === 3 ? '🥉 #3' : `#${row.rank}`}
                               </td>
                               <td className="p-3">
-                                <div className="font-bold text-black dark:text-white uppercase">
-                                  {row.name} {isMe && <span className="text-[9px] bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.5 ml-1.5">YOU</span>}
+                                <div className="font-bold text-black dark:text-white uppercase flex items-center gap-1.5">
+                                  <span>{row.name}</span>
+                                  {isMe && <span className="text-[9px] bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2">YOU</span>}
                                 </div>
-                                <span className="text-[10px] text-gray-400">{row.email}</span>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className="text-[10px] text-gray-400">{row.email}</span>
+                                  <span className="text-[9px] bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 px-1 rounded-xs border border-gray-200 dark:border-zinc-700">
+                                    {row.totalAttempts} Mock{row.totalAttempts !== 1 ? 's' : ''}
+                                  </span>
+                                </div>
                               </td>
                               <td className="p-3 text-gray-600 dark:text-gray-400">{row.targetExam}</td>
-                              <td className="p-3 text-gray-600 dark:text-gray-400 truncate max-w-[140px]">{row.testTitle}</td>
-                              <td className="p-3 text-right font-bold text-black dark:text-white">{row.score}/{row.maxScore}</td>
+                              <td className="p-3 text-gray-600 dark:text-gray-400 truncate max-w-[180px]" title={row.testTitle}>{row.testTitle}</td>
+                              <td className="p-3 text-right font-bold text-black dark:text-white">
+                                <div>{row.score}/{row.maxScore}</div>
+                                <div className="text-[9px] text-gray-400 font-normal">Avg: {row.avgScore} pts</div>
+                              </td>
                               <td className="p-3 text-right font-black text-black dark:text-white">
                                 {row.percentage || 0}%
                               </td>
