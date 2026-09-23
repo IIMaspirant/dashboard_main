@@ -1,6 +1,6 @@
 # IIMaspirant - CAT & MBA Preparation Platform (Dashboard Main)
 
-An all-in-one ed-tech platform and management portal designed for CAT / IIM aspirants. Features authentic CBT Mock Test engines, comprehensive multi-mock cumulative analytics, personalized study dashboards, alumni mentorship networking, and a full-featured administrative control panel powered by Google Firebase.
+An all-in-one ed-tech platform and management portal designed for CAT / IIM aspirants. Features authentic CBT Mock Test engines, comprehensive multi-mock cumulative analytics, personalized study dashboards, alumni mentorship networking, and a full-featured administrative control panel powered by Google Firebase. Enhanced with the **Ponytail Senior Developer Optimization Suite** for minimalist, high-performance, and resilient architecture.
 
 ---
 
@@ -40,11 +40,20 @@ An all-in-one ed-tech platform and management portal designed for CAT / IIM aspi
 
 ---
 
+## ⚡ Ponytail Senior Developer Suite Integrated
+
+This repository is equipped with the **Ponytail** agent optimization framework:
+- **`AGENTS.md`**: Universal senior-developer guidelines enforcing YAGNI, native web standards, root-cause fixes, zero bloat, and minimal diffs.
+- **Skills (`skills/`)**: Includes `/ponytail`, `/ponytail-audit`, `/ponytail-review`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`.
+- **Slash Commands (`commands/`)**: Pre-configured agent commands for AI tools (Antigravity, Cursor, Claude, Windsurf, OpenCode).
+
+---
+
 ## 🛠️ Tech Stack
 
 - **Frontend**: React 19, Vite, Tailwind CSS, Lucide / Material Symbols icons
 - **Backend & Database**: Firebase Authentication, Google Cloud Firestore
-- **Deployment**: Vite build, Rollup bundler
+- **Deployment**: Vite build, Rollup bundler, Hostinger-ready `.htaccess`
 
 ---
 
@@ -52,8 +61,14 @@ An all-in-one ed-tech platform and management portal designed for CAT / IIM aspi
 
 ```
 .
+├── .agents/                 # Ponytail agent skills & configurations
+├── .cursor/                 # Cursor AI senior-dev rule sets
+├── commands/                # Ponytail slash commands
+├── skills/                  # Ponytail skill definitions
+├── AGENTS.md                # Senior developer guidelines
+├── Hostinger_Deployment_Guide.pdf # Step-by-step PDF guide
 ├── frontend/
-│   ├── public/              # Static assets & icons
+│   ├── public/              # Static assets & .htaccess
 │   ├── src/
 │   │   ├── components/      # UI components (AdminViews, StudentDashboard, LocalAuthCard, etc.)
 │   │   ├── context/         # App state & context providers
