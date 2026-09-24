@@ -15,7 +15,10 @@ import {
   saveTestAttempt,
   fetchUserAttempts,
   addActivity,
-  updateStudentCourses
+  updateStudentCourses,
+  markUserActive,
+  isSessionExpired,
+  refreshAndVerifySession
 } from '../services/firebaseService.js';
 
 const AppContext = createContext(null);
@@ -306,6 +309,53 @@ export function AppProvider({ children }) {
     setTestAttempts([]);
     setAuthLoading(false);
   }, []);
+
+  // Inactivity Auto-Logout (20 min idle timeout) & Periodic Token / Account Status Refresh
+  useEffect(() => {
+    if (!currentUser) return;
+
+    // 1. User interaction listener to refresh activity timestamp
+    const onUserActivity = () => {
+      markUserActive();
+    };
+
+    onUserActivity();
+
+    window.addEventListener('mousemove', onUserActivity, { passive: true });
+    window.addEventListener('keydown', onUserActivity, { passive: true });
+    window.addEventListener('click', onUserActivity, { passive: true });
+    window.addEventListener('scroll', onUserActivity, { passive: true });
+    window.addEventListener('touchstart', onUserActivity, { passive: true });
+
+    // 2. Idle check interval: check every 15 seconds
+    const idleCheckInterval = setInterval(async () => {
+      if (isSessionExpired()) {
+        console.warn("User session expired due to 20 minutes of inactivity.");
+        await handleLocalSignOut();
+      }
+    }, 15000);
+
+    // 3. Periodic Token & Account Status Heartbeat: every 3 minutes
+    const tokenRefreshInterval = setInterval(async () => {
+      if (currentUser?.uid) {
+        const result = await refreshAndVerifySession(currentUser.uid, currentUser.email);
+        if (!result.valid) {
+          console.warn("Session revoked or token invalidated:", result.reason);
+          await handleLocalSignOut();
+        }
+      }
+    }, 3 * 60 * 1000);
+
+    return () => {
+      window.removeEventListener('mousemove', onUserActivity);
+      window.removeEventListener('keydown', onUserActivity);
+      window.removeEventListener('click', onUserActivity);
+      window.removeEventListener('scroll', onUserActivity);
+      window.removeEventListener('touchstart', onUserActivity);
+      clearInterval(idleCheckInterval);
+      clearInterval(tokenRefreshInterval);
+    };
+  }, [currentUser, handleLocalSignOut]);
 
   const value = useMemo(() => ({
     courses,

@@ -6,7 +6,9 @@ import {
   sendPasswordResetEmail,
   sendEmailVerification,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  setPersistence,
+  browserSessionPersistence
 } from 'firebase/auth';
 import {
   collection,
@@ -162,10 +164,19 @@ export async function verifyEmailOtp(email, enteredOtp, localCode = null) {
 }
 
 export async function signInWithGoogle() {
+  try {
+    await setPersistence(auth, browserSessionPersistence);
+  } catch (pErr) {
+    console.warn("Could not set browser session persistence:", pErr);
+  }
+
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   const result = await signInWithPopup(auth, provider);
   const user = result.user;
+
+  // Mark session start timestamp
+  markUserActive();
 
   // 1. Check if user is blocked or revoked
   const isBlocked = await checkIfUserBlocked(user.email, user.uid);
@@ -232,6 +243,12 @@ export async function signInWithGoogle() {
 export async function loginUser(email, password) {
   const cleanEmail = email.trim().toLowerCase();
 
+  try {
+    await setPersistence(auth, browserSessionPersistence);
+  } catch (pErr) {
+    console.warn("Could not set browser session persistence:", pErr);
+  }
+
   // 1. Check if user is blocked or revoked
   const isBlocked = await checkIfUserBlocked(cleanEmail, null);
   if (isBlocked) {
@@ -240,6 +257,9 @@ export async function loginUser(email, password) {
 
   const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
   const user = userCredential.user;
+
+  // Mark session start timestamp
+  markUserActive();
 
   // 2. Check UID
   const isUidBlocked = await checkIfUserBlocked(user.email, user.uid);
@@ -373,11 +393,68 @@ export async function registerUser(name, email, password, extraOptions = {}) {
   return userProfile;
 }
 
+export const SESSION_IDLE_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes idle timeout
+
+export function markUserActive() {
+  if (typeof window !== 'undefined') {
+    try {
+      sessionStorage.setItem('iimaspirant_last_active', String(Date.now()));
+    } catch (e) {}
+  }
+}
+
+export function isSessionExpired() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const lastActiveStr = sessionStorage.getItem('iimaspirant_last_active');
+    if (!lastActiveStr) return false;
+    const elapsed = Date.now() - Number(lastActiveStr);
+    return elapsed > SESSION_IDLE_TIMEOUT_MS;
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function refreshAndVerifySession(uid, email) {
+  try {
+    if (!auth.currentUser) return { valid: false, reason: 'no_auth' };
+    
+    // Refresh Firebase ID token
+    await auth.currentUser.getIdToken(true);
+
+    // Verify status in Firestore
+    const isBlocked = await checkIfUserBlocked(email, uid);
+    if (isBlocked) {
+      await signOut(auth);
+      return { valid: false, reason: 'revoked' };
+    }
+
+    const userDocRef = doc(db, 'users', uid || auth.currentUser.uid);
+    const snap = await getDoc(userDocRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (!data.isAdmin && (data.status === 'Revoked' || data.status === 'Suspended' || data.isBlocked === true || data.status === 'Deleted')) {
+        await signOut(auth);
+        return { valid: false, reason: 'revoked' };
+      }
+    }
+    return { valid: true };
+  } catch (err) {
+    console.warn("Session token refresh check warning:", err);
+    return { valid: true };
+  }
+}
+
 export async function resetUserPassword(email) {
   return sendPasswordResetEmail(auth, email.trim().toLowerCase());
 }
 
 export async function logoutUser() {
+  if (typeof window !== 'undefined') {
+    try {
+      sessionStorage.removeItem('iimaspirant_last_active');
+    } catch (e) {}
+  }
   return signOut(auth);
 }
 
@@ -388,6 +465,13 @@ export function subscribeToAuthState(callback) {
       return;
     }
     try {
+      // Check if session has expired due to inactivity
+      if (isSessionExpired()) {
+        await signOut(auth);
+        callback(null);
+        return;
+      }
+
       // Check blacklist
       const isBlocked = await checkIfUserBlocked(user.email, user.uid);
       if (isBlocked) {
@@ -405,6 +489,7 @@ export function subscribeToAuthState(callback) {
           callback(null);
           return;
         }
+        markUserActive();
         callback({ uid: user.uid, ...data });
       } else {
         const isAdmin = user.email?.toLowerCase().includes('admin');
@@ -419,6 +504,7 @@ export function subscribeToAuthState(callback) {
           targetExam: 'CAT 2026',
           enrolledCourses: []
         };
+        markUserActive();
         callback(defaultProfile);
       }
     } catch (e) {
