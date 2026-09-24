@@ -2477,17 +2477,7 @@ export default function AspirantViews({
               <span>Loading your student profile…</span>
             </div>
           ) : (
-            <div className="flex flex-col min-h-[45vh] items-center justify-center p-8 text-center text-xs font-mono space-y-4">
-              <span className="material-symbols-outlined text-4xl text-gray-400">lock</span>
-              <p className="text-gray-700 dark:text-gray-300 font-bold uppercase tracking-wider">Authentication Required</p>
-              <p className="text-gray-500 dark:text-gray-400 max-w-sm">Please sign in to access your student dashboard, enrolled courses, and preparation telemetry.</p>
-              <button
-                onClick={() => setView('auth')}
-                className="bg-black dark:bg-white text-white dark:text-black px-6 py-2.5 font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer active:scale-95"
-              >
-                Sign In Now ➔
-              </button>
-            </div>
+            <LocalAuthCard onLocalSignIn={onLocalSignIn} setView={setView} />
           )
         ) : (
           <StudentDashboard

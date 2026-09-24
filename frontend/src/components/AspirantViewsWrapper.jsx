@@ -55,15 +55,14 @@ export default function AspirantViewsWrapper({ view }) {
     }
 
     if (newView === 'home') navigate(currentUser ? '/dashboard' : '/auth/sign-in');
-    else if (newView === 'courses') navigate('/dashboard');
-    else if (newView === 'course-detail') navigate('/dashboard');
-    else if (newView === 'mock-tests') navigate('/dashboard');
-    else if (newView === 'pre-test') navigate(mockToUse ? `/mock-tests/${mockToUse.id}/pre` : '/dashboard');
-    else if (newView === 'exam') navigate(mockToUse ? `/mock-tests/${mockToUse.id}/exam` : '/dashboard');
-    else if (newView === 'analysis') navigate(mockToUse ? `/mock-tests/${mockToUse.id}/analysis` : '/dashboard');
-    else if (newView === 'dashboard') navigate('/dashboard');
-    else if (newView === 'auth') navigate('/auth/sign-in');
-    else if (newView === 'auth-sign-in') navigate('/auth/sign-in');
+    else if (newView === 'courses') navigate(currentUser ? '/dashboard' : '/auth/sign-in');
+    else if (newView === 'course-detail') navigate(currentUser ? '/dashboard' : '/auth/sign-in');
+    else if (newView === 'mock-tests') navigate(currentUser ? '/dashboard' : '/auth/sign-in');
+    else if (newView === 'pre-test') navigate(currentUser ? (mockToUse ? `/mock-tests/${mockToUse.id}/pre` : '/dashboard') : '/auth/sign-in');
+    else if (newView === 'exam') navigate(currentUser ? (mockToUse ? `/mock-tests/${mockToUse.id}/exam` : '/dashboard') : '/auth/sign-in');
+    else if (newView === 'analysis') navigate(currentUser ? (mockToUse ? `/mock-tests/${mockToUse.id}/analysis` : '/dashboard') : '/auth/sign-in');
+    else if (newView === 'dashboard') navigate(currentUser ? '/dashboard' : '/auth/sign-in');
+    else if (newView === 'auth' || newView === 'auth-sign-in') navigate('/auth/sign-in');
   };
 
   return (

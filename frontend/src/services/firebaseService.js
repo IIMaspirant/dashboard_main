@@ -452,7 +452,10 @@ export async function resetUserPassword(email) {
 export async function logoutUser() {
   if (typeof window !== 'undefined') {
     try {
-      sessionStorage.removeItem('iimaspirant_last_active');
+      sessionStorage.clear();
+      localStorage.removeItem('iimaspirant_last_active');
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
     } catch (e) {}
   }
   return signOut(auth);
@@ -492,30 +495,31 @@ export function subscribeToAuthState(callback) {
         markUserActive();
         callback({ uid: user.uid, ...data });
       } else {
-        const isAdmin = user.email?.toLowerCase().includes('admin');
-        const defaultProfile = {
-          uid: user.uid,
-          email: user.email,
-          username: user.displayName || user.email?.split('@')[0] || 'Aspirant',
-          role: isAdmin ? 'admin' : 'student',
-          isAdmin: isAdmin,
-          status: 'Active',
-          verified: true,
-          targetExam: 'CAT 2026',
-          enrolledCourses: []
-        };
-        markUserActive();
-        callback(defaultProfile);
+        const isAdmin = user.email?.toLowerCase().includes('admin') || user.email?.toLowerCase() === 'admin@iimaspirant.in';
+        if (isAdmin) {
+          const defaultAdminProfile = {
+            uid: user.uid,
+            email: user.email,
+            username: user.displayName || user.email?.split('@')[0] || 'Admin',
+            role: 'admin',
+            isAdmin: true,
+            status: 'Active',
+            verified: true,
+            targetExam: 'CAT 2026',
+            enrolledCourses: []
+          };
+          markUserActive();
+          callback(defaultAdminProfile);
+        } else {
+          // If a student exists in Auth without an approved profile doc, terminate session
+          await signOut(auth);
+          callback(null);
+        }
       }
     } catch (e) {
       console.error('Error fetching auth user profile:', e);
-      callback({
-        uid: user.uid,
-        email: user.email,
-        username: user.displayName || user.email?.split('@')[0] || 'Aspirant',
-        role: 'student',
-        isAdmin: false
-      });
+      try { await signOut(auth); } catch (ign) {}
+      callback(null);
     }
   });
 }

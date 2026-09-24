@@ -22,21 +22,18 @@ const isClerkEnabled = false;
 const useOptionalUser = () => ({ user: null, isSignedIn: false, isLoaded: true });
 
 function RequireSignedIn({ children }) {
-  const { isSignedIn, isLoaded } = useOptionalUser();
   const { currentUser, authLoading } = useApp();
 
   if (authLoading) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mb-4"></div>
+        <div className="w-8 h-8 border-2 border-black dark:border-white border-t-transparent dark:border-t-transparent rounded-full animate-spin mb-4"></div>
         <div className="text-xs font-mono uppercase tracking-widest text-gray-500">Checking your sign-in status…</div>
       </div>
     );
   }
 
-  const isUserLoggedIn = isSignedIn || Boolean(currentUser?.email);
-
-  if (!isLoaded) return <div className="p-8 text-center text-xs font-mono">Checking your sign-in status…</div>;
+  const isUserLoggedIn = Boolean(currentUser?.email);
   if (!isUserLoggedIn) return <Navigate to="/auth/sign-in" replace />;
 
   return children;
@@ -44,24 +41,21 @@ function RequireSignedIn({ children }) {
 
 // Protected Route for Admin views based on isApprovedAdmin
 export function ProtectedRouteAdmin() {
-  const { user, isSignedIn, isLoaded } = useOptionalUser();
   const { currentUser, authLoading } = useApp();
 
   if (authLoading) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mb-4"></div>
+        <div className="w-8 h-8 border-2 border-black dark:border-white border-t-transparent dark:border-t-transparent rounded-full animate-spin mb-4"></div>
         <div className="text-xs font-mono uppercase tracking-widest text-gray-500">Checking administrator access…</div>
       </div>
     );
   }
 
-  const isUserLoggedIn = isSignedIn || Boolean(currentUser?.email);
-
-  if (!isLoaded) return <div className="p-8 text-center text-xs font-mono">Checking administrator access…</div>;
+  const isUserLoggedIn = Boolean(currentUser?.email);
   if (!isUserLoggedIn) return <Navigate to="/auth/sign-in" replace />;
 
-  const isApprovedAdmin = checkIsApprovedAdmin(user || currentUser, isUserLoggedIn);
+  const isApprovedAdmin = checkIsApprovedAdmin(currentUser, isUserLoggedIn);
 
   if (!isApprovedAdmin) {
     return (
