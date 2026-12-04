@@ -30,7 +30,7 @@ export function LegalDocumentPage({ type }) {
   const title = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
 
   return (
-    <div className="p-6 md:p-12 max-w-[900px] mx-auto w-full space-y-6 animate-fadeIn">
+    <div className="p-6 md:p-12 max-w-[56.25rem] mx-auto w-full space-y-6 animate-fadeIn">
       <div className="border-b-2 border-black dark:border-white/20 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-display font-black text-2xl md:text-3xl uppercase tracking-tight text-black dark:text-white">

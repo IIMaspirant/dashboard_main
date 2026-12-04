@@ -140,14 +140,14 @@ export default function Calculator({ isOpen, onClose }) {
           On-Screen Calculator
         </span>
         <button type="button" onClick={onClose} aria-label="Close calculator" className="text-white hover:text-gray-300 font-bold text-xs p-1 cursor-pointer">
-          <span className="material-symbols-outlined text-[18px]">close</span>
+          <span className="material-symbols-outlined text-[1.125rem]">close</span>
         </button>
       </div>
 
       <div className="p-3 bg-white dark:bg-[#181818]">
         {/* Display Screen */}
         <div className="w-full border border-black dark:border-white/20 p-2 text-right font-mono text-lg mb-3 h-12 overflow-hidden flex flex-col justify-end bg-surface-lowest dark:bg-zinc-900 text-black dark:text-white">
-          <div className="text-[10px] text-gray-400 dark:text-gray-500 font-sans tracking-wide">
+          <div className="text-[0.625rem] text-gray-400 dark:text-gray-500 font-sans tracking-wide">
             {equation}
           </div>
           <div className="font-bold">{display}</div>

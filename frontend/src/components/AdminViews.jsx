@@ -1120,7 +1120,7 @@ export default function AdminViews({
             <span className="material-symbols-outlined text-black dark:text-white text-3xl">account_circle</span>
             <div className="text-left leading-none">
               <span className="font-bold text-xs block text-black dark:text-white">Administrator</span>
-              <span className="text-[10px] text-gray-500 dark:text-zinc-400 uppercase font-mono">Principal Root</span>
+              <span className="text-[0.625rem] text-gray-500 dark:text-zinc-400 uppercase font-mono">Principal Root</span>
             </div>
           </div>
         </div>
@@ -1136,7 +1136,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">dashboard</span>
+          <span className="material-symbols-outlined text-[1rem]">dashboard</span>
           Dashboard
         </button>
         <button
@@ -1147,7 +1147,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">menu_book</span>
+          <span className="material-symbols-outlined text-[1rem]">menu_book</span>
           Course Catalog
         </button>
         <button
@@ -1158,7 +1158,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+          <span className="material-symbols-outlined text-[1rem]">assignment_turned_in</span>
           Mock Test Builder
         </button>
         <button
@@ -1169,7 +1169,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">group</span>
+          <span className="material-symbols-outlined text-[1rem]">group</span>
           Student Directory
         </button>
         <button
@@ -1180,7 +1180,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">calendar_month</span>
+          <span className="material-symbols-outlined text-[1rem]">calendar_month</span>
           Calendar & Dates
         </button>
         <button
@@ -1191,7 +1191,7 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">school</span>
+          <span className="material-symbols-outlined text-[1rem]">school</span>
           Alumni Meets
         </button>
         <button
@@ -1202,19 +1202,19 @@ export default function AdminViews({
               : "bg-white dark:bg-zinc-900 text-black dark:text-white border border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
           }`}
         >
-          <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+          <span className="material-symbols-outlined text-[1rem]">admin_panel_settings</span>
           Admin Roles
         </button>
       </div>
 
       {/* VIEW 1: ADMIN DASHBOARD */}
       {view === "admin-dashboard" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           {/* Stats Bento Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="md:col-span-2 border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-8 flex flex-col justify-between min-h-[160px] relative overflow-hidden text-black dark:text-white">
               <div>
-                <span className="text-[10px] text-gray-500 dark:text-zinc-400 uppercase tracking-widest font-mono">Enrollment Pool</span>
+                <span className="text-[0.625rem] text-gray-500 dark:text-zinc-400 uppercase tracking-widest font-mono">Enrollment Pool</span>
                 <h3 className="font-display font-black text-3xl mt-2 text-black dark:text-white">
                   {courses.reduce((sum, c) => sum + (c.enrolledCount || 0), 0).toLocaleString('en-IN')}
                 </h3>
@@ -1227,7 +1227,7 @@ export default function AdminViews({
 
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-6 flex flex-col justify-between text-black dark:text-white">
               <div>
-                <span className="text-[10px] text-gray-500 dark:text-zinc-400 uppercase tracking-widest font-mono font-bold">Catalog count</span>
+                <span className="text-[0.625rem] text-gray-500 dark:text-zinc-400 uppercase tracking-widest font-mono font-bold">Catalog count</span>
                 <h4 className="font-display font-black text-2xl mt-2 text-black dark:text-white">{courses.length} Active</h4>
               </div>
               <div className="w-full bg-surface-highest dark:bg-zinc-800 border border-black dark:border-white/20 h-1.5 mt-4">
@@ -1237,12 +1237,12 @@ export default function AdminViews({
 
             <div className="border border-black dark:border-white/20 bg-black dark:bg-[#121214] text-white p-6 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] text-gray-400 dark:text-zinc-400 uppercase tracking-widest font-mono">Exam Attempts</span>
+                <span className="text-[0.625rem] text-gray-400 dark:text-zinc-400 uppercase tracking-widest font-mono">Exam Attempts</span>
                 <h4 className="font-display font-black text-2xl mt-2">
                   {(activities || []).filter(a => (a?.action || a?.text || '').includes('Submitted')).length} Overall
                 </h4>
               </div>
-              <p className="text-[9px] uppercase tracking-wider text-gray-400 dark:text-zinc-400 font-mono">
+              <p className="text-[0.5625rem] uppercase tracking-wider text-gray-400 dark:text-zinc-400 font-mono">
                 Synced from Firestore attempts &amp; activities
               </p>
             </div>
@@ -1259,7 +1259,7 @@ export default function AdminViews({
                   <span className="font-display font-black text-sm uppercase tracking-wider text-black dark:text-white">
                     {counterExamName} Day Counter Target
                   </span>
-                  <span className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-[10px] font-bold font-mono px-2 py-0.5 uppercase">
+                  <span className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-[0.625rem] font-bold font-mono px-2 py-0.5 uppercase">
                     Live
                   </span>
                 </div>
@@ -1286,7 +1286,7 @@ export default function AdminViews({
                 <h3 className="font-display font-bold uppercase text-sm tracking-widest text-black dark:text-white">
                   Recent Activities
                 </h3>
-                <span className="text-[10px] font-mono text-gray-500 dark:text-zinc-400 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded-xs">
+                <span className="text-[0.625rem] font-mono text-gray-500 dark:text-zinc-400 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded-xs">
                   Max 2 latest per aspirant
                 </span>
               </div>
@@ -1315,7 +1315,7 @@ export default function AdminViews({
                             <td className="px-4 py-3.5">
                               <span className="font-bold text-black dark:text-white block">{act?.user || 'Aspirant'}</span>
                               {act?.userEmail && act?.userEmail !== act?.user && (
-                                <span className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono block truncate max-w-[150px]">
+                                <span className="text-[0.625rem] text-gray-400 dark:text-zinc-500 font-mono block truncate max-w-[9.375rem]">
                                   {act.userEmail}
                                 </span>
                               )}
@@ -1324,7 +1324,7 @@ export default function AdminViews({
                               {act?.action || act?.text || 'System Activity'}
                             </td>
                             <td className="px-4 py-3.5">
-                              <span className="bg-black dark:bg-white text-white dark:text-black font-mono font-black text-[9px] px-2 py-0.5 uppercase">
+                              <span className="bg-black dark:bg-white text-white dark:text-black font-mono font-black text-[0.5625rem] px-2 py-0.5 uppercase">
                                 {act?.status || 'Active'}
                               </span>
                             </td>
@@ -1332,7 +1332,7 @@ export default function AdminViews({
                               <span className="text-gray-900 dark:text-zinc-100 font-semibold block">
                                 {timeInfo.exactDate} {timeInfo.exactTime}
                               </span>
-                              <span className="text-[10px] text-gray-400 dark:text-zinc-500 block">
+                              <span className="text-[0.625rem] text-gray-400 dark:text-zinc-500 block">
                                 {timeInfo.relative}
                               </span>
                             </td>
@@ -1350,7 +1350,7 @@ export default function AdminViews({
               <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-6 text-black dark:text-white">
                 <h4 className="font-bold text-xs uppercase tracking-widest border-b border-black dark:border-white/20 pb-2 mb-4 flex justify-between items-center text-black dark:text-white">
                   Directory Summary
-                  <span className="material-symbols-outlined text-[18px]">monitoring</span>
+                  <span className="material-symbols-outlined text-[1.125rem]">monitoring</span>
                 </h4>
                 <div className="space-y-3 text-xs font-mono">
                   <div className="flex justify-between">
@@ -1382,7 +1382,7 @@ export default function AdminViews({
 
       {/* VIEW 2: COURSE CATALOG */}
       {view === "admin-courses" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-6 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-6 animate-fadeIn">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Course Master Catalog</h3>
@@ -1393,7 +1393,7 @@ export default function AdminViews({
               onClick={() => setShowAddModal(true)}
               className="bg-black dark:bg-white text-white dark:text-black px-5 py-3 text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors active:scale-95"
             >
-              <span className="material-symbols-outlined text-[16px]">add_circle</span>
+              <span className="material-symbols-outlined text-[1rem]">add_circle</span>
               Add New Course
             </button>
           </div>
@@ -1457,7 +1457,7 @@ export default function AdminViews({
                           <button type="button" className="text-left font-bold text-black dark:text-white hover:underline cursor-pointer" onClick={() => onSelectCourse(course)}>
                             {course.title || 'Course'}
                           </button>
-                          <span className="text-[9px] text-gray-500 dark:text-zinc-400 uppercase font-mono font-semibold">{course.id || course._id} • {course.duration || 'Flexible'}</span>
+                          <span className="text-[0.5625rem] text-gray-500 dark:text-zinc-400 uppercase font-mono font-semibold">{course.id || course._id} • {course.duration || 'Flexible'}</span>
                         </div>
                       </td>
                       <td className="px-6 py-5 font-mono text-gray-600 dark:text-zinc-300">{course.category}</td>
@@ -1468,14 +1468,14 @@ export default function AdminViews({
                         <button
                           type="button"
                           onClick={() => handleStartEditCourse(course)}
-                          className="px-2 py-1.5 border border-black dark:border-white/20 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold"
+                          className="px-2 py-1.5 border border-black dark:border-white/20 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-colors text-[0.625rem] uppercase font-bold"
                         >
                           Modify
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteCourse(course.id)}
-                          className="px-2 py-1.5 border border-red-600 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white transition-colors text-[10px] uppercase font-bold"
+                          className="px-2 py-1.5 border border-red-600 dark:border-red-500 text-red-600 dark:text-red-400 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white transition-colors text-[0.625rem] uppercase font-bold"
                         >
                           Delete
                         </button>
@@ -1493,12 +1493,12 @@ export default function AdminViews({
                 <div className="p-6 border-b border-black dark:border-white/20 flex justify-between items-center bg-black dark:bg-zinc-900 text-white">
                   <h3 className="font-display font-black text-sm uppercase tracking-wider">Publish New Curriculum Course</h3>
                   <button type="button" onClick={() => setShowAddModal(false)} aria-label="Close modal" className="text-white hover:text-gray-300 font-bold">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <span className="material-symbols-outlined text-[1.125rem]">close</span>
                   </button>
                 </div>
                 <form onSubmit={handleAddCourse} className="p-6 space-y-4">
                   <div className="space-y-1">
-                    <label htmlFor="crs-add-title" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Course Title</label>
+                    <label htmlFor="crs-add-title" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Course Title</label>
                     <input
                       id="crs-add-title"
                       type="text"
@@ -1511,7 +1511,7 @@ export default function AdminViews({
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label htmlFor="crs-add-cat" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Core Category</label>
+                      <label htmlFor="crs-add-cat" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Core Category</label>
                       <select
                         id="crs-add-cat"
                         value={newCategory}
@@ -1526,7 +1526,7 @@ export default function AdminViews({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="crs-add-price" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Tuition Price (INR)</label>
+                      <label htmlFor="crs-add-price" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Tuition Price (INR)</label>
                       <input
                         id="crs-add-price"
                         type="number"
@@ -1540,7 +1540,7 @@ export default function AdminViews({
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="space-y-1">
-                      <label htmlFor="crs-add-inst" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor</label>
+                      <label htmlFor="crs-add-inst" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor</label>
                       <input
                         id="crs-add-inst"
                         type="text"
@@ -1552,7 +1552,7 @@ export default function AdminViews({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="crs-add-dur" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Duration</label>
+                      <label htmlFor="crs-add-dur" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Duration</label>
                       <input
                         id="crs-add-dur"
                         type="text"
@@ -1564,7 +1564,7 @@ export default function AdminViews({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="crs-add-mods" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Modules Count</label>
+                      <label htmlFor="crs-add-mods" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Modules Count</label>
                       <input
                         id="crs-add-mods"
                         type="text"
@@ -1604,7 +1604,7 @@ export default function AdminViews({
                 <div className="p-6 border-b border-black dark:border-white/20 flex justify-between items-center bg-black dark:bg-zinc-900 text-white sticky top-0 z-[110]">
                   <h3 className="font-display font-black text-sm uppercase tracking-wider">Modify Curriculum Course ({editingCourse.id})</h3>
                   <button type="button" onClick={() => setEditingCourse(null)} aria-label="Close modal" className="text-white hover:text-gray-300 font-bold">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <span className="material-symbols-outlined text-[1.125rem]">close</span>
                   </button>
                 </div>
 
@@ -1616,7 +1616,7 @@ export default function AdminViews({
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-title" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Course Title</label>
+                        <label htmlFor="edit-crs-title" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Course Title</label>
                         <input
                           id="edit-crs-title"
                           type="text"
@@ -1627,7 +1627,7 @@ export default function AdminViews({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-cat" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Category</label>
+                        <label htmlFor="edit-crs-cat" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Category</label>
                         <select
                           id="edit-crs-cat"
                           value={editCategory}
@@ -1644,7 +1644,7 @@ export default function AdminViews({
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-price" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Tuition Price (INR)</label>
+                        <label htmlFor="edit-crs-price" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Tuition Price (INR)</label>
                         <input
                           id="edit-crs-price"
                           type="number"
@@ -1655,7 +1655,7 @@ export default function AdminViews({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-dur" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Duration</label>
+                        <label htmlFor="edit-crs-dur" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Duration</label>
                         <input
                           id="edit-crs-dur"
                           type="text"
@@ -1675,7 +1675,7 @@ export default function AdminViews({
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-inst" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor Name</label>
+                        <label htmlFor="edit-crs-inst" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor Name</label>
                         <input
                           id="edit-crs-inst"
                           type="text"
@@ -1686,7 +1686,7 @@ export default function AdminViews({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor="edit-crs-inst-title" className="block text-[10px] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor Title</label>
+                        <label htmlFor="edit-crs-inst-title" className="block text-[0.625rem] font-bold uppercase tracking-widest text-black dark:text-zinc-300">Instructor Title</label>
                         <input
                           id="edit-crs-inst-title"
                           type="text"
@@ -1707,7 +1707,7 @@ export default function AdminViews({
                         )}
                       </div>
                       <div className="flex-grow space-y-2 text-xs">
-                        <label htmlFor="edit-crs-photo" className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">
+                        <label htmlFor="edit-crs-photo" className="block text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">
                           Upload Instructor Photo (Teacher's Photo)
                         </label>
                         <input
@@ -1728,7 +1728,7 @@ export default function AdminViews({
                           className="w-full text-xs font-mono text-black dark:text-white file:mr-4 file:py-1.5 file:px-3 file:border file:border-black dark:file:border-white/20 file:text-xs file:font-bold file:uppercase file:bg-white dark:file:bg-zinc-800 file:text-black dark:file:text-white file:hover:bg-gray-100 dark:file:hover:bg-zinc-700"
                         />
                         <div className="flex items-center gap-2 mt-2">
-                          <label htmlFor="edit-crs-photo-url" className="text-[9px] text-gray-400 dark:text-zinc-400 font-mono shrink-0">OR IMAGE URL:</label>
+                          <label htmlFor="edit-crs-photo-url" className="text-[0.5625rem] text-gray-400 dark:text-zinc-400 font-mono shrink-0">OR IMAGE URL:</label>
                           <input
                             id="edit-crs-photo-url"
                             type="text"
@@ -1736,7 +1736,7 @@ export default function AdminViews({
                             onChange={(e) => setEditInstructorImage(e.target.value)}
                             placeholder="https://iimaspirant.in/instructors/avatar.jpg"
                             aria-label="Instructor Image URL"
-                            className="flex-grow px-2 py-1 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-[10px] font-mono outline-none"
+                            className="flex-grow px-2 py-1 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-[0.625rem] font-mono outline-none"
                           />
                         </div>
                       </div>
@@ -1756,7 +1756,7 @@ export default function AdminViews({
                           <div key={sect.id || sect.title || `module-${sidx}`} className="border border-black dark:border-white/20 bg-white dark:bg-zinc-900/80 p-4 space-y-2.5">
                             <div className="flex justify-between items-center border-b border-gray-100 dark:border-zinc-800 pb-1.5">
                               <h5 className="font-display font-bold text-xs uppercase tracking-wider text-black dark:text-white flex items-center gap-2">
-                                <span className="w-5 h-5 bg-black dark:bg-white text-white dark:text-black text-[10px] flex items-center justify-center font-mono font-bold">
+                                <span className="w-5 h-5 bg-black dark:bg-white text-white dark:text-black text-[0.625rem] flex items-center justify-center font-mono font-bold">
                                   {sidx + 1}
                                 </span>
                                 {sect.title}
@@ -1767,25 +1767,25 @@ export default function AdminViews({
                                   setEditSections(prev => prev.filter((_, idx) => idx !== sidx));
                                   if (activeEditSectionIdx === sidx) setActiveEditSectionIdx(null);
                                 }}
-                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-[10px] font-bold uppercase tracking-wider font-mono"
+                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-[0.625rem] font-bold uppercase tracking-wider font-mono"
                               >
                                 Remove Module
                               </button>
                             </div>
 
-                            <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-mono">Lectures Info: {sect.lectures}</p>
+                            <p className="text-[0.625rem] text-gray-500 dark:text-zinc-400 font-mono">Lectures Info: {sect.lectures}</p>
 
                             {/* Lectures list inside this section */}
                             {sect.items && sect.items.length > 0 ? (
-                              <div className="space-y-1.5 border-l-2 border-black dark:border-white/30 pl-3 py-1 text-[11px] font-mono text-gray-600 dark:text-zinc-300">
+                              <div className="space-y-1.5 border-l-2 border-black dark:border-white/30 pl-3 py-1 text-[0.6875rem] font-mono text-gray-600 dark:text-zinc-300">
                                 {sect.items.map((lecture, lidx) => (
                                   <div key={lecture.id || `${sect.title}-${lecture.title}-${lidx}`} className="flex justify-between items-center bg-surface-low dark:bg-zinc-800/80 p-1.5 px-2.5">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="material-symbols-outlined text-[14px]">
+                                      <span className="material-symbols-outlined text-[0.875rem]">
                                         {lecture.type === 'video' ? 'play_circle' : lecture.type === 'test' ? 'quiz' : 'description'}
                                       </span>
                                       <span className="font-sans font-medium text-black dark:text-white">{lecture.title}</span>
-                                      {lecture.isPreview && <span className="border border-black dark:border-white/20 px-1 text-[8px] font-bold bg-white dark:bg-zinc-900 text-black dark:text-white">PREVIEW</span>}
+                                      {lecture.isPreview && <span className="border border-black dark:border-white/20 px-1 text-[0.5rem] font-bold bg-white dark:bg-zinc-900 text-black dark:text-white">PREVIEW</span>}
                                     </div>
                                     <div className="flex items-center gap-3">
                                       <span>{lecture.duration}</span>
@@ -1804,7 +1804,7 @@ export default function AdminViews({
                                             return s;
                                           }));
                                         }}
-                                        className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-[12px] font-bold"
+                                        className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-[0.75rem] font-bold"
                                       >
                                         &times;
                                       </button>
@@ -1813,12 +1813,12 @@ export default function AdminViews({
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono pl-3">No lectures published in this module.</p>
+                              <p className="text-[0.625rem] text-gray-400 dark:text-zinc-500 font-mono pl-3">No lectures published in this module.</p>
                             )}
 
                             {/* Lecture Builder sub-form */}
                             <div className="bg-surface-low dark:bg-zinc-800/40 border border-gray-200 dark:border-zinc-700 p-3 space-y-2">
-                              <span className="block text-[9px] font-mono font-bold uppercase text-gray-500 dark:text-zinc-400">
+                              <span className="block text-[0.5625rem] font-mono font-bold uppercase text-gray-500 dark:text-zinc-400">
                                 Add Lecture to Module {sidx + 1}
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1861,7 +1861,7 @@ export default function AdminViews({
                                 </div>
                               </div>
                               <div className="flex justify-between items-center pt-1">
-                                <label htmlFor={`lecture-prev-${sidx}`} className="flex items-center gap-1.5 text-[10px] font-bold uppercase cursor-pointer select-none text-black dark:text-zinc-300">
+                                <label htmlFor={`lecture-prev-${sidx}`} className="flex items-center gap-1.5 text-[0.625rem] font-bold uppercase cursor-pointer select-none text-black dark:text-zinc-300">
                                   <input
                                     id={`lecture-prev-${sidx}`}
                                     type="checkbox"
@@ -1903,7 +1903,7 @@ export default function AdminViews({
                                     setNewLecturePreview(false);
                                     setActiveEditSectionIdx(null);
                                   }}
-                                  className="bg-black dark:bg-white text-white dark:text-black px-3 py-1 text-[10px] font-bold uppercase tracking-wider hover:bg-gray-800 dark:hover:bg-zinc-200"
+                                  className="bg-black dark:bg-white text-white dark:text-black px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider hover:bg-gray-800 dark:hover:bg-zinc-200"
                                 >
                                   Insert Lecture
                                 </button>
@@ -1975,7 +1975,7 @@ export default function AdminViews({
 
       {/* VIEW 3: MOCK TEST BUILDER */}
       {view === "admin-mocks" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Mock Exam Configurator</h3>
@@ -1998,13 +1998,13 @@ export default function AdminViews({
               <span className="text-xs font-bold uppercase tracking-widest font-mono">
                 Published Mock Tests ({(mocks || []).length})
               </span>
-              <span className="text-[10px] font-mono text-gray-300 dark:text-zinc-400">
+              <span className="text-[0.625rem] font-mono text-gray-300 dark:text-zinc-400">
                 Click Edit Mock to modify title, timers, marks, or questions
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-gray-200 dark:border-zinc-800 bg-surface-low dark:bg-zinc-900/60 font-mono uppercase text-[10px] text-gray-600 dark:text-zinc-400">
+                <thead className="border-b border-gray-200 dark:border-zinc-800 bg-surface-low dark:bg-zinc-900/60 font-mono uppercase text-[0.625rem] text-gray-600 dark:text-zinc-400">
                   <tr>
                     <th className="px-5 py-3">Assessment Title & ID</th>
                     <th className="px-5 py-3 text-center">Questions</th>
@@ -2031,7 +2031,7 @@ export default function AdminViews({
                         >
                           <td className="px-5 py-3.5">
                             <p className="font-bold text-black dark:text-white">{mock.title}</p>
-                            <span className="text-[10px] font-mono text-gray-500 dark:text-zinc-400">
+                            <span className="text-[0.625rem] font-mono text-gray-500 dark:text-zinc-400">
                               {mock.id} {mock.releaseDate ? `• ${mock.releaseDate}` : ""}
                             </span>
                           </td>
@@ -2042,7 +2042,7 @@ export default function AdminViews({
                             {mock.durationMinutes || 120} min
                           </td>
                           <td className="px-5 py-3.5 text-center">
-                            <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-black dark:border-white/20 bg-gray-100 dark:bg-zinc-800 text-black dark:text-white">
+                            <span className="px-2 py-0.5 text-[0.625rem] font-mono font-bold uppercase border border-black dark:border-white/20 bg-gray-100 dark:bg-zinc-800 text-black dark:text-white">
                               {mock.difficulty || mock.tag || "HARD"}
                             </span>
                           </td>
@@ -2050,7 +2050,7 @@ export default function AdminViews({
                             <button
                               type="button"
                               onClick={() => handleStartEditMock(mock)}
-                              className={`px-3 py-1.5 text-[10px] font-mono font-bold uppercase border transition-colors cursor-pointer ${
+                              className={`px-3 py-1.5 text-[0.625rem] font-mono font-bold uppercase border transition-colors cursor-pointer ${
                                 isEditingThis
                                   ? "bg-amber-600 text-white border-amber-600"
                                   : "border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:opacity-85"
@@ -2062,7 +2062,7 @@ export default function AdminViews({
                               <button
                                 type="button"
                                 onClick={() => onSelectMock(mock)}
-                                className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase border border-black dark:border-white/20 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                className="px-3 py-1.5 text-[0.625rem] font-mono font-bold uppercase border border-black dark:border-white/20 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                               >
                                 Preview
                               </button>
@@ -2086,14 +2086,14 @@ export default function AdminViews({
                 <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
                   Editing Existing Mock: {editingMock.title} ({editingMock.id})
                 </p>
-                <p className="text-[11px] text-amber-800 dark:text-amber-200/80">
+                <p className="text-[0.6875rem] text-amber-800 dark:text-amber-200/80">
                   Modify global timers, marks, or edit/add/remove questions below, then click "Save Mock Changes".
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCancelEditMock}
-                className="px-3 py-1.5 border border-amber-700 text-amber-900 dark:text-amber-200 text-[10px] font-mono font-bold uppercase hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer shrink-0"
+                className="px-3 py-1.5 border border-amber-700 text-amber-900 dark:text-amber-200 text-[0.625rem] font-mono font-bold uppercase hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer shrink-0"
               >
                 Cancel Edit
               </button>
@@ -2120,7 +2120,7 @@ export default function AdminViews({
                     <label htmlFor="mock-varc-time" className="block font-semibold uppercase text-gray-500 dark:text-zinc-400 mb-1">Sectional Time Limits (Minutes)</label>
                     <div className="grid grid-cols-3 gap-2 font-mono">
                       <div>
-                        <span className="text-[10px] text-gray-400 dark:text-zinc-400 block uppercase">VARC</span>
+                        <span className="text-[0.625rem] text-gray-400 dark:text-zinc-400 block uppercase">VARC</span>
                         <input
                           id="mock-varc-time"
                           type="number"
@@ -2131,7 +2131,7 @@ export default function AdminViews({
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] text-gray-400 dark:text-zinc-400 block uppercase">LRDI</span>
+                        <span className="text-[0.625rem] text-gray-400 dark:text-zinc-400 block uppercase">LRDI</span>
                         <input
                           id="mock-lrdi-time"
                           type="number"
@@ -2142,7 +2142,7 @@ export default function AdminViews({
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] text-gray-400 dark:text-zinc-400 block uppercase">Quant</span>
+                        <span className="text-[0.625rem] text-gray-400 dark:text-zinc-400 block uppercase">Quant</span>
                         <input
                           id="mock-quant-time"
                           type="number"
@@ -2188,7 +2188,7 @@ export default function AdminViews({
                           key={lvl}
                           type="button"
                           onClick={() => setMockDifficulty(lvl)}
-                          className={`flex-1 py-1.5 text-[10px] font-bold border ${
+                          className={`flex-1 py-1.5 text-[0.625rem] font-bold border ${
                             mockDifficulty === lvl
                               ? "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white"
                               : "bg-white dark:bg-zinc-900 text-black dark:text-white border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800"
@@ -2224,7 +2224,7 @@ export default function AdminViews({
                     <button
                       type="button"
                       onClick={handleCancelEditMock}
-                      className="w-full mt-2 border border-white/40 text-white py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-white/10 transition-colors cursor-pointer font-mono"
+                      className="w-full mt-2 border border-white/40 text-white py-2 font-bold uppercase tracking-wider text-[0.6875rem] hover:bg-white/10 transition-colors cursor-pointer font-mono"
                     >
                       Cancel Edit
                     </button>
@@ -2275,15 +2275,15 @@ export default function AdminViews({
                       .map((q, idx) => (
                         <div key={q.id || `builder-q-${q.prompt.slice(0, 15)}-${idx}`} className="border border-gray-200 dark:border-zinc-700 p-4 bg-surface-low dark:bg-zinc-900 text-xs relative text-black dark:text-white space-y-2">
                           <div className="flex justify-between items-center font-bold">
-                            <span className="font-mono text-[11px]">Question #{idx + 1} • [{q.section}]</span>
+                            <span className="font-mono text-[0.6875rem]">Question #{idx + 1} • [{q.section}]</span>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-gray-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 border border-gray-300 dark:border-zinc-700 text-[10px]">
+                              <span className="font-mono text-gray-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 border border-gray-300 dark:border-zinc-700 text-[0.625rem]">
                                 Correct: Key {q.correctKey} ({q.marks || "+3/-1"})
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleStartEditQuestion(q)}
-                                className="text-black dark:text-white hover:opacity-75 font-mono text-[10px] font-bold uppercase underline ml-1 cursor-pointer"
+                                className="text-black dark:text-white hover:opacity-75 font-mono text-[0.625rem] font-bold uppercase underline ml-1 cursor-pointer"
                                 title="Edit this question"
                               >
                                 ✎ Edit
@@ -2291,7 +2291,7 @@ export default function AdminViews({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteQuestionFromBuilder(q.id)}
-                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-mono text-[10px] font-bold uppercase underline ml-1 cursor-pointer"
+                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-mono text-[0.625rem] font-bold uppercase underline ml-1 cursor-pointer"
                                 title="Remove question from builder"
                               >
                                 ✕ Remove
@@ -2301,13 +2301,13 @@ export default function AdminViews({
 
                           {/* Passage preview badge */}
                           {(q.passage || q.passageTitle) && (
-                            <div className="p-2 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded text-[11px] space-y-1">
+                            <div className="p-2 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded text-[0.6875rem] space-y-1">
                               <div className="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
                                 <span>📖 Passage:</span>
                                 <span>{q.passageTitle || "Passage Context"}</span>
                               </div>
                               {q.passage && (
-                                <p className="text-gray-700 dark:text-zinc-300 font-sans line-clamp-2 text-[10px]">
+                                <p className="text-gray-700 dark:text-zinc-300 font-sans line-clamp-2 text-[0.625rem]">
                                   {q.passage}
                                 </p>
                               )}
@@ -2323,16 +2323,16 @@ export default function AdminViews({
                                 className="h-12 w-16 object-contain border border-purple-300 dark:border-purple-700 rounded bg-white"
                               />
                               <div>
-                                <span className="text-[11px] font-bold text-purple-900 dark:text-purple-300 block">
+                                <span className="text-[0.6875rem] font-bold text-purple-900 dark:text-purple-300 block">
                                   🖼️ Diagram / Image Attached
                                 </span>
-                                <span className="text-[9px] text-gray-500 dark:text-zinc-400 font-mono">Stored in DB</span>
+                                <span className="text-[0.5625rem] text-gray-500 dark:text-zinc-400 font-mono">Stored in DB</span>
                               </div>
                             </div>
                           )}
 
                           <p className="font-medium text-black dark:text-zinc-200">{q.prompt}</p>
-                          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                          <div className="grid grid-cols-2 gap-2 text-[0.6875rem] font-mono">
                             {q.options.map((opt) => (
                               <div key={opt.key} className={opt.key === q.correctKey ? "font-bold text-green-700 dark:text-green-400" : "text-black dark:text-zinc-300"}>
                                 <span className="font-bold">{opt.key}:</span> {opt.text}
@@ -2340,7 +2340,7 @@ export default function AdminViews({
                             ))}
                           </div>
                           {q.explanation && (
-                            <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-mono border-t border-gray-200 dark:border-zinc-700 pt-1">
+                            <p className="text-[0.625rem] text-gray-500 dark:text-zinc-400 font-mono border-t border-gray-200 dark:border-zinc-700 pt-1">
                               <strong>Solution:</strong> {q.explanation}
                             </p>
                           )}
@@ -2356,7 +2356,7 @@ export default function AdminViews({
                       {editingQuestionId ? "Edit Selected Question" : "Add New Question"}
                     </h4>
                     <div className="flex items-center gap-2 text-xs">
-                      <label htmlFor="q-section-sel" className="font-bold uppercase text-[10px] text-gray-500 dark:text-zinc-400">Target Section:</label>
+                      <label htmlFor="q-section-sel" className="font-bold uppercase text-[0.625rem] text-gray-500 dark:text-zinc-400">Target Section:</label>
                       <select
                         id="q-section-sel"
                         value={builderSection}
@@ -2388,7 +2388,7 @@ export default function AdminViews({
                           <span>📖 Attach Reading Comprehension Passage / Caselet</span>
                         </label>
                         {hasPassage && (
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[10px] text-gray-600 dark:text-zinc-400 font-mono">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-[0.625rem] text-gray-600 dark:text-zinc-400 font-mono">
                             <input
                               type="checkbox"
                               checked={keepPassageForNext}
@@ -2403,7 +2403,7 @@ export default function AdminViews({
                       {hasPassage && (
                         <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-zinc-800">
                           <div>
-                            <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[10px] mb-1">
+                            <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[0.625rem] mb-1">
                               Passage Title / Set Headline (Optional)
                             </label>
                             <input
@@ -2415,7 +2415,7 @@ export default function AdminViews({
                             />
                           </div>
                           <div>
-                            <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[10px] mb-1">
+                            <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[0.625rem] mb-1">
                               Passage Body / Caselet Text
                             </label>
                             <textarea
@@ -2443,7 +2443,7 @@ export default function AdminViews({
                           <span>🖼️ Attach Diagram / Chart / Figure Image</span>
                         </label>
                         {hasImage && (
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[10px] text-gray-600 dark:text-zinc-400 font-mono">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-[0.625rem] text-gray-600 dark:text-zinc-400 font-mono">
                             <input
                               type="checkbox"
                               checked={keepImageForNext}
@@ -2459,18 +2459,18 @@ export default function AdminViews({
                         <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-zinc-800">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[10px] mb-1">
+                              <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[0.625rem] mb-1">
                                 Upload Image File (PNG, JPG, SVG, WebP)
                               </label>
                               <input
                                 type="file"
                                 accept="image/*"
                                 onChange={handleImageFileUpload}
-                                className="w-full text-xs text-black dark:text-white file:mr-2 file:py-1 file:px-2 file:border file:border-black dark:file:border-white/20 file:text-[10px] file:font-bold file:bg-black file:text-white dark:file:bg-white dark:file:text-black cursor-pointer"
+                                className="w-full text-xs text-black dark:text-white file:mr-2 file:py-1 file:px-2 file:border file:border-black dark:file:border-white/20 file:text-[0.625rem] file:font-bold file:bg-black file:text-white dark:file:bg-white dark:file:text-black cursor-pointer"
                               />
                             </div>
                             <div>
-                              <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[10px] mb-1">
+                              <label className="block text-gray-500 dark:text-zinc-400 uppercase font-bold text-[0.625rem] mb-1">
                                 Or Paste Image URL
                               </label>
                               <input
@@ -2491,17 +2491,17 @@ export default function AdminViews({
                               <img
                                 src={newQImage}
                                 alt="Uploaded preview"
-                                className="h-20 max-w-[180px] object-contain border border-gray-200 dark:border-zinc-700 bg-white"
+                                className="h-20 max-w-[11.25rem] object-contain border border-gray-200 dark:border-zinc-700 bg-white"
                               />
                               <div className="flex-1 space-y-1">
-                                <p className="text-[11px] font-bold text-green-700 dark:text-green-400">✓ Image ready to attach to question</p>
-                                <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-mono break-all line-clamp-2">
+                                <p className="text-[0.6875rem] font-bold text-green-700 dark:text-green-400">✓ Image ready to attach to question</p>
+                                <p className="text-[0.625rem] text-gray-500 dark:text-zinc-400 font-mono break-all line-clamp-2">
                                   {newQImage.startsWith("data:") ? "Base64 Data URL (Stored in Firestore)" : newQImage}
                                 </p>
                                 <button
                                   type="button"
                                   onClick={() => setNewQImage("")}
-                                  className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-[10px] font-bold uppercase underline cursor-pointer"
+                                  className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-[0.625rem] font-bold uppercase underline cursor-pointer"
                                 >
                                   ✕ Remove Image
                                 </button>
@@ -2591,7 +2591,7 @@ export default function AdminViews({
 
                     <div className="flex justify-between items-center bg-surface-low dark:bg-zinc-900 p-3 border border-black dark:border-white/20">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold uppercase tracking-widest text-[10px] text-black dark:text-white">Mark Correct Option</span>
+                        <span className="font-bold uppercase tracking-widest text-[0.625rem] text-black dark:text-white">Mark Correct Option</span>
                         <div className="flex gap-1 font-mono">
                           {["A", "B", "C", "D"].map((key) => (
                             <button
@@ -2614,7 +2614,7 @@ export default function AdminViews({
                           <button
                             type="button"
                             onClick={() => resetQuestionEditor(false)}
-                            className="border border-black dark:border-white/20 text-black dark:text-white px-3 py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            className="border border-black dark:border-white/20 text-black dark:text-white px-3 py-2 font-bold uppercase tracking-wider text-[0.6875rem] hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -2622,7 +2622,7 @@ export default function AdminViews({
                         <button
                           type="button"
                           onClick={handleAddQuestionToBuilder}
-                          className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-800 dark:hover:bg-zinc-200 active:scale-95 transition-transform cursor-pointer"
+                          className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 font-bold uppercase tracking-wider text-[0.6875rem] hover:bg-gray-800 dark:hover:bg-zinc-200 active:scale-95 transition-transform cursor-pointer"
                         >
                           {editingQuestionId ? `✓ Update Question in ${builderSection}` : `+ Add Question to ${builderSection}`}
                         </button>
@@ -2638,7 +2638,7 @@ export default function AdminViews({
 
       {/* VIEW 4: STUDENT DIRECTORY */}
       {view === "admin-students" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-6 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-6 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Student Directory</h3>
@@ -2650,7 +2650,7 @@ export default function AdminViews({
               disabled={studentsSyncing}
               className="px-4 py-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-xs font-bold uppercase tracking-wider hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors font-mono cursor-pointer shrink-0 flex items-center gap-1.5"
             >
-              <span className={`material-symbols-outlined text-[15px] ${studentsSyncing ? 'animate-spin' : ''}`}>sync</span>
+              <span className={`material-symbols-outlined text-[0.9375rem] ${studentsSyncing ? 'animate-spin' : ''}`}>sync</span>
               <span>{studentsSyncing ? 'Syncing Firebase…' : 'Sync Firebase'}</span>
             </button>
           </div>
@@ -2715,7 +2715,7 @@ export default function AdminViews({
           {/* Directory Table Container */}
           <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-x-auto shadow-xs">
             <table className="w-full text-left min-w-[1120px] border-collapse">
-              <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-[11px] font-bold uppercase font-mono tracking-wider border-b border-black dark:border-white/20">
+              <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-[0.6875rem] font-bold uppercase font-mono tracking-wider border-b border-black dark:border-white/20">
                 <tr>
                   <th className="px-5 py-3.5 whitespace-nowrap">Aspirant Name</th>
                   <th className="px-5 py-3.5 whitespace-nowrap">Email Address</th>
@@ -2741,35 +2741,35 @@ export default function AdminViews({
                             {stu.avatarInitials || (stu.name || 'ST').slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-black dark:text-white truncate max-w-[160px] text-xs leading-snug">
+                            <p className="font-bold text-black dark:text-white truncate max-w-[10rem] text-xs leading-snug">
                               {stu.name || stu.username || 'Aspirant'}
                             </p>
-                            <p className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono truncate max-w-[160px]" title={stu.id}>
+                            <p className="text-[0.625rem] text-gray-400 dark:text-zinc-500 font-mono truncate max-w-[10rem]" title={stu.id}>
                               ID: {stu.id ? (stu.id.length > 12 ? `${stu.id.slice(0, 10)}…` : stu.id) : '—'} • {stu.registeredDate || 'Sep 22, 2026'}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-5 py-4 align-middle font-mono text-xs text-gray-700 dark:text-zinc-300">
-                        <span className="truncate max-w-[210px] block" title={stu.email}>
+                        <span className="truncate max-w-[13.125rem] block" title={stu.email}>
                           {stu.email}
                         </span>
                       </td>
                       <td className="px-5 py-4 align-middle text-center">
-                        <span className="inline-block whitespace-nowrap px-2.5 py-1 text-[11px] font-bold font-mono uppercase bg-gray-100 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 text-black dark:text-white rounded-xs">
+                        <span className="inline-block whitespace-nowrap px-2.5 py-1 text-[0.6875rem] font-bold font-mono uppercase bg-gray-100 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 text-black dark:text-white rounded-xs">
                           {stu.targetExam || 'CAT 2026'}
                         </span>
                       </td>
                       <td className="px-5 py-4 align-middle">
-                        <div className="space-y-1.5 max-w-[280px]">
+                        <div className="space-y-1.5 max-w-[17.5rem]">
                           {(stu.enrolledCourses || []).length > 0 ? (
                             <div className="flex flex-wrap gap-1.5">
                               {(stu.enrolledCourses || []).map((c, i) => (
                                 <span
                                   key={`${stu.id}-${c}-${i}`}
-                                  className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[10px] px-2 py-0.5 font-medium rounded-xs"
+                                  className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[0.625rem] px-2 py-0.5 font-medium rounded-xs"
                                 >
-                                  <span className="truncate max-w-[140px] font-sans" title={c}>{c}</span>
+                                  <span className="truncate max-w-[8.75rem] font-sans" title={c}>{c}</span>
                                   <button
                                     type="button"
                                     onClick={() => handleQuickRemoveCourse(stu, c)}
@@ -2783,22 +2783,22 @@ export default function AdminViews({
                               ))}
                             </div>
                           ) : (
-                            <span className="text-gray-400 dark:text-zinc-500 italic font-mono text-[11px] block">
+                            <span className="text-gray-400 dark:text-zinc-500 italic font-mono text-[0.6875rem] block">
                               No active courses
                             </span>
                           )}
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu, "courses")}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
+                            className="inline-flex items-center gap-1 text-[0.625rem] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
                           >
-                            <span className="material-symbols-outlined text-[13px]">school</span>
+                            <span className="material-symbols-outlined text-[0.8125rem]">school</span>
                             <span>{(stu.enrolledCourses || []).length > 0 ? "Edit Courses" : "+ Assign Course"}</span>
                           </button>
                         </div>
                       </td>
                       <td className="px-5 py-4 align-middle">
-                        <div className="space-y-1.5 max-w-[260px]">
+                        <div className="space-y-1.5 max-w-[16.25rem]">
                           {(stu.enrolledMocks || []).length > 0 ? (
                             <div className="flex flex-wrap gap-1.5">
                               {(stu.enrolledMocks || []).map((mKey, i) => {
@@ -2806,9 +2806,9 @@ export default function AdminViews({
                                 return (
                                   <span
                                     key={`${stu.id}-mock-${mKey}-${i}`}
-                                    className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[10px] px-2 py-0.5 font-medium rounded-xs"
+                                    className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[0.625rem] px-2 py-0.5 font-medium rounded-xs"
                                   >
-                                    <span className="truncate max-w-[140px] font-sans" title={mTitle}>{mTitle}</span>
+                                    <span className="truncate max-w-[8.75rem] font-sans" title={mTitle}>{mTitle}</span>
                                     <button
                                       type="button"
                                       onClick={() => handleQuickRemoveMock(stu, mKey)}
@@ -2823,22 +2823,22 @@ export default function AdminViews({
                               })}
                             </div>
                           ) : (
-                            <span className="text-gray-400 dark:text-zinc-500 italic font-mono text-[11px] block">
+                            <span className="text-gray-400 dark:text-zinc-500 italic font-mono text-[0.6875rem] block">
                               No assigned mocks
                             </span>
                           )}
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu, "mocks")}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
+                            className="inline-flex items-center gap-1 text-[0.625rem] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
                           >
-                            <span className="material-symbols-outlined text-[13px]">assignment_turned_in</span>
+                            <span className="material-symbols-outlined text-[0.8125rem]">assignment_turned_in</span>
                             <span>{(stu.enrolledMocks || []).length > 0 ? "Edit Mocks" : "+ Assign Mock"}</span>
                           </button>
                         </div>
                       </td>
                       <td className="px-5 py-4 align-middle text-center whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 font-bold uppercase text-[10px] tracking-wider px-2.5 py-1 rounded-full border ${
+                        <span className={`inline-flex items-center gap-1.5 font-bold uppercase text-[0.625rem] tracking-wider px-2.5 py-1 rounded-full border ${
                           (stu.verified || stu.status === "Active")
                             ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-300 dark:border-green-800"
                             : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
@@ -2854,43 +2854,43 @@ export default function AdminViews({
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu, "courses")}
-                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[0.625rem] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                             title="Assign or revoke courses for this student"
                             aria-label="Manage Student Courses"
                           >
-                            <span className="material-symbols-outlined text-[14px]">school</span>
+                            <span className="material-symbols-outlined text-[0.875rem]">school</span>
                             <span>Courses ({(stu.enrolledCourses || []).length})</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleOpenManageCourses(stu, "mocks")}
-                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[0.625rem] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                             title="Assign or revoke mock tests for this student"
                             aria-label="Manage Student Mocks"
                           >
-                            <span className="material-symbols-outlined text-[14px]">assignment_turned_in</span>
+                            <span className="material-symbols-outlined text-[0.875rem]">assignment_turned_in</span>
                             <span>Mocks ({(stu.enrolledMocks || []).length})</span>
                           </button>
                           {!(stu.verified || stu.status === "Active") ? (
                             <button
                               type="button"
                               onClick={() => handleApproveStudent(stu.id || stu.uid || stu.email, true)}
-                              className="h-8 px-3 border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                              className="h-8 px-3 border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-zinc-200 transition-colors text-[0.625rem] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                               title="Approve student login (sets verified: true in DB and unlocks account)"
                               aria-label="Approve Login"
                             >
-                              <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                              <span className="material-symbols-outlined text-[0.875rem]">check_circle</span>
                               <span>Approve Login</span>
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleApproveStudent(stu.id || stu.uid || stu.email, false)}
-                              className="h-8 px-2.5 border border-amber-600 dark:border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                              className="h-8 px-2.5 border border-amber-600 dark:border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors text-[0.625rem] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                               title="Revoke student login (sets verified: false in DB and blocks sign-in)"
                               aria-label="Revoke Login"
                             >
-                              <span className="material-symbols-outlined text-[14px]">block</span>
+                              <span className="material-symbols-outlined text-[0.875rem]">block</span>
                               <span>Revoke</span>
                             </button>
                           )}
@@ -2901,7 +2901,7 @@ export default function AdminViews({
                             title="Remove Student Record"
                             aria-label="Remove Student"
                           >
-                            <span className="material-symbols-outlined text-[15px]">delete</span>
+                            <span className="material-symbols-outlined text-[0.9375rem]">delete</span>
                           </button>
                         </div>
                       </td>
@@ -2918,12 +2918,12 @@ export default function AdminViews({
                 <div className="p-6 border-b border-black dark:border-white/20 flex justify-between items-center bg-black dark:bg-zinc-900 text-white">
                   <h3 className="font-display font-black text-sm uppercase tracking-wider">Register New Student</h3>
                   <button type="button" onClick={() => setShowAddStudentModal(false)} aria-label="Close modal" className="text-white hover:text-gray-300 font-bold">
-                    <span className="material-symbols-outlined text-[18px]">close</span>
+                    <span className="material-symbols-outlined text-[1.125rem]">close</span>
                   </button>
                 </div>
                 <form onSubmit={handleAddStudent} className="p-6 space-y-4">
                   <div className="space-y-1">
-                    <label htmlFor="stu-add-name" className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Student Full Name</label>
+                    <label htmlFor="stu-add-name" className="block text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Student Full Name</label>
                     <input
                       id="stu-add-name"
                       type="text"
@@ -2935,7 +2935,7 @@ export default function AdminViews({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="stu-add-email" className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Email Address</label>
+                    <label htmlFor="stu-add-email" className="block text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Email Address</label>
                     <input
                       id="stu-add-email"
                       type="email"
@@ -2948,7 +2948,7 @@ export default function AdminViews({
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label htmlFor="stu-add-target" className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Target Cohort</label>
+                      <label htmlFor="stu-add-target" className="block text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Target Cohort</label>
                       <select
                         id="stu-add-target"
                         value={newStudentTarget}
@@ -2963,7 +2963,7 @@ export default function AdminViews({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor="stu-add-status" className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Account Status</label>
+                      <label htmlFor="stu-add-status" className="block text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">Account Status</label>
                       <select
                         id="stu-add-status"
                         value={newStudentStatus}
@@ -3003,7 +3003,7 @@ export default function AdminViews({
                       <h3 className="font-display font-black text-sm uppercase tracking-wider">
                         Assign Courses & Mock Tests
                       </h3>
-                      <p className="text-[11px] text-gray-300 font-mono">
+                      <p className="text-[0.6875rem] text-gray-300 font-mono">
                         {managingStudentCourses.name} • {managingStudentCourses.email}
                       </p>
                     </div>
@@ -3014,7 +3014,7 @@ export default function AdminViews({
                     aria-label="Close modal"
                     className="text-white hover:text-gray-300 font-bold p-1 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[20px] block">close</span>
+                    <span className="material-symbols-outlined text-[1.25rem] block">close</span>
                   </button>
                 </div>
 
@@ -3029,7 +3029,7 @@ export default function AdminViews({
                         : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[16px]">school</span>
+                    <span className="material-symbols-outlined text-[1rem]">school</span>
                     <span>Courses ({selectedCoursesForStudent.length}/{courses.length})</span>
                   </button>
                   <button
@@ -3041,7 +3041,7 @@ export default function AdminViews({
                         : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+                    <span className="material-symbols-outlined text-[1rem]">assignment_turned_in</span>
                     <span>Mock Tests ({selectedMocksForStudent.length}/{(mocks || []).length})</span>
                   </button>
                 </div>
@@ -3049,7 +3049,7 @@ export default function AdminViews({
                 {/* Quick Info & Bulk Actions Bar */}
                 <div className="p-4 bg-surface-low dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 flex flex-wrap justify-between items-center gap-2 text-xs shrink-0">
                   <div>
-                    <span className="text-gray-500 dark:text-zinc-400 text-[10px] uppercase font-bold block">Assigned Access:</span>
+                    <span className="text-gray-500 dark:text-zinc-400 text-[0.625rem] uppercase font-bold block">Assigned Access:</span>
                     <span className="font-bold text-black dark:text-white">
                       {accessModalTab === "courses"
                         ? `${selectedCoursesForStudent.length} of ${courses.length} courses granted`
@@ -3066,7 +3066,7 @@ export default function AdminViews({
                           setSelectedMocksForStudent((mocks || []).map(m => String(m.id)));
                         }
                       }}
-                      className="px-2.5 py-1 text-[10px] font-bold uppercase border border-black dark:border-white/20 bg-white dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
+                      className="px-2.5 py-1 text-[0.625rem] font-bold uppercase border border-black dark:border-white/20 bg-white dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
                     >
                       Select All
                     </button>
@@ -3079,7 +3079,7 @@ export default function AdminViews({
                           setSelectedMocksForStudent([]);
                         }
                       }}
-                      className="px-2.5 py-1 text-[10px] font-bold uppercase border border-red-500 text-red-600 dark:text-red-400 bg-white dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      className="px-2.5 py-1 text-[0.625rem] font-bold uppercase border border-red-500 text-red-600 dark:text-red-400 bg-white dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       Clear All
                     </button>
@@ -3111,10 +3111,10 @@ export default function AdminViews({
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex justify-between items-center gap-2 mb-1">
-                                <span className="text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
+                                <span className="text-[0.5625rem] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
                                   {course.category}
                                 </span>
-                                <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 border ${
+                                <span className={`text-[0.625rem] font-bold uppercase font-mono px-2 py-0.5 border ${
                                   isAssigned 
                                     ? "bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-300 border-green-400 dark:border-green-700" 
                                     : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 border-gray-300 dark:border-zinc-700"
@@ -3125,7 +3125,7 @@ export default function AdminViews({
                               <h4 className="font-bold text-xs text-black dark:text-white leading-tight">
                                 {course.title}
                               </h4>
-                              <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5">
+                              <p className="text-[0.625rem] text-gray-500 dark:text-zinc-400 mt-0.5">
                                 {course.duration || "Self-Paced"} • {course.instructor || "Senior Mentor"} • {(course.sections || []).length} Modules
                               </p>
                             </div>
@@ -3157,10 +3157,10 @@ export default function AdminViews({
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex justify-between items-center gap-2 mb-1">
-                                <span className="text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
+                                <span className="text-[0.5625rem] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
                                   {mock.difficulty || mock.tag || "CBT MOCK"}
                                 </span>
-                                <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 border ${
+                                <span className={`text-[0.625rem] font-bold uppercase font-mono px-2 py-0.5 border ${
                                   isAssigned 
                                     ? "bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-300 border-green-400 dark:border-green-700" 
                                     : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 border-gray-300 dark:border-zinc-700"
@@ -3171,7 +3171,7 @@ export default function AdminViews({
                               <h4 className="font-bold text-xs text-black dark:text-white leading-tight">
                                 {mock.title}
                               </h4>
-                              <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5">
+                              <p className="text-[0.625rem] text-gray-500 dark:text-zinc-400 mt-0.5">
                                 {qCount} Questions • {mock.durationMinutes || 120} Minutes • {mock.id}
                               </p>
                             </div>
@@ -3213,7 +3213,7 @@ export default function AdminViews({
 
       {/* VIEW 5: ADMIN CALENDAR & MILESTONES */}
       {view === "admin-calendar" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-black dark:border-white/20 pb-4">
             <div>
               <h2 className="font-display font-black text-2xl uppercase tracking-tight text-black dark:text-white flex items-center gap-2">
@@ -3255,7 +3255,7 @@ export default function AdminViews({
 
             <form onSubmit={handleSaveCounter} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider font-mono text-gray-600 dark:text-zinc-300 mb-1.5">
+                <label className="block text-[0.625rem] font-bold uppercase tracking-wider font-mono text-gray-600 dark:text-zinc-300 mb-1.5">
                   Exam / Cohort Title
                 </label>
                 <input
@@ -3269,7 +3269,7 @@ export default function AdminViews({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider font-mono text-gray-600 dark:text-zinc-300 mb-1.5">
+                <label className="block text-[0.625rem] font-bold uppercase tracking-wider font-mono text-gray-600 dark:text-zinc-300 mb-1.5">
                   Exam Target Date & Time
                 </label>
                 <input
@@ -3296,7 +3296,7 @@ export default function AdminViews({
                     setCounterTargetDate("2026-11-29T08:30");
                     setCounterExamName("CAT 2026");
                   }}
-                  className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 text-black dark:text-white px-3 py-2 text-[10px] font-bold uppercase font-mono cursor-pointer transition-colors"
+                  className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 text-black dark:text-white px-3 py-2 text-[0.625rem] font-bold uppercase font-mono cursor-pointer transition-colors"
                   title="Reset to official CAT 2026 target (29 Nov 2026, 08:30 AM)"
                 >
                   Default
@@ -3323,7 +3323,7 @@ export default function AdminViews({
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] overflow-x-auto font-mono text-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[10px] text-gray-600 dark:text-zinc-300 uppercase tracking-widest">
+                  <tr className="border-b border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[0.625rem] text-gray-600 dark:text-zinc-300 uppercase tracking-widest">
                     <th className="p-3">Date & Time</th>
                     <th className="p-3">Milestone Title</th>
                     <th className="p-3">Type</th>
@@ -3341,14 +3341,14 @@ export default function AdminViews({
                         <tr key={eventId} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60">
                           <td className="p-3 whitespace-nowrap">
                             <span className="font-bold text-black dark:text-white block">{evt.date}</span>
-                            <span className="text-[10px] text-gray-400 dark:text-zinc-500">{evt.time}</span>
+                            <span className="text-[0.625rem] text-gray-400 dark:text-zinc-500">{evt.time}</span>
                           </td>
                           <td className="p-3">
                             <span className="font-bold text-black dark:text-white block">{evt.title}</span>
-                            <span className="text-[11px] text-gray-500 dark:text-zinc-400 font-sans line-clamp-1">{evt.description}</span>
+                            <span className="text-[0.6875rem] text-gray-500 dark:text-zinc-400 font-sans line-clamp-1">{evt.description}</span>
                           </td>
                           <td className="p-3">
-                            <span className="text-[9px] font-bold uppercase border border-black dark:border-white/20 px-2 py-0.5 bg-surface-low dark:bg-zinc-800 text-black dark:text-white">
+                            <span className="text-[0.5625rem] font-bold uppercase border border-black dark:border-white/20 px-2 py-0.5 bg-surface-low dark:bg-zinc-800 text-black dark:text-white">
                               {evt.category || evt.type}
                             </span>
                           </td>
@@ -3357,7 +3357,7 @@ export default function AdminViews({
                           </td>
                           <td className="p-3">
                             {sanitizeExternalUrl(evt.meetLink) ? (
-                              <a href={sanitizeExternalUrl(evt.meetLink)} target="_blank" rel="noopener noreferrer" className="text-black dark:text-white underline text-[11px]">
+                              <a href={sanitizeExternalUrl(evt.meetLink)} target="_blank" rel="noopener noreferrer" className="text-black dark:text-white underline text-[0.6875rem]">
                                 Open Link
                               </a>
                             ) : (
@@ -3367,7 +3367,7 @@ export default function AdminViews({
                           <td className="p-3 text-right">
                             <button
                               onClick={() => handleDeleteEvent(eventId)}
-                              className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                              className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-2.5 py-1 text-[0.625rem] font-bold uppercase cursor-pointer"
                             >
                               Remove
                             </button>
@@ -3384,7 +3384,7 @@ export default function AdminViews({
 
       {/* VIEW 6: ADMIN ALUMNI MEETS */}
       {view === "admin-alumni" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-black dark:border-white/20 pb-4">
             <div>
               <h2 className="font-display font-black text-2xl uppercase tracking-tight text-black dark:text-white flex items-center gap-2">
@@ -3421,15 +3421,15 @@ export default function AdminViews({
                             <h4 className="font-display font-black text-sm uppercase text-black dark:text-white leading-tight">
                               {session.speaker?.name}
                             </h4>
-                            <p className="text-[11px] font-mono text-gray-500 dark:text-zinc-400">{session.speaker?.role}</p>
+                            <p className="text-[0.6875rem] font-mono text-gray-500 dark:text-zinc-400">{session.speaker?.role}</p>
                           </div>
                         </div>
-                        <span className="text-[9px] font-bold font-mono border border-black dark:border-white/20 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-200 px-2 py-0.5 uppercase">
+                        <span className="text-[0.5625rem] font-bold font-mono border border-black dark:border-white/20 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-200 px-2 py-0.5 uppercase">
                           {session.speaker?.school || "IIM"}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap gap-2 font-mono text-[10px]">
+                      <div className="flex flex-wrap gap-2 font-mono text-[0.625rem]">
                         <span className="bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 font-bold">
                           {session.speaker?.catScore || "99+ %ile"}
                         </span>
@@ -3464,7 +3464,7 @@ export default function AdminViews({
                       ) : <span />}
                       <button
                         onClick={() => handleDeleteEvent(sessionId)}
-                        className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[10px] font-bold uppercase font-mono cursor-pointer"
+                        className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[0.625rem] font-bold uppercase font-mono cursor-pointer"
                       >
                         Delete Session
                       </button>
@@ -3478,7 +3478,7 @@ export default function AdminViews({
 
       {/* VIEW 7: ADMIN ROLES & PRIVILEGES */}
       {view === "admin-roles" && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <div className="border-b border-black dark:border-white/20 pb-4">
             <h2 className="font-display font-black text-2xl uppercase tracking-tight text-black dark:text-white flex items-center gap-2">
               <span className="material-symbols-outlined">admin_panel_settings</span>
@@ -3555,7 +3555,7 @@ export default function AdminViews({
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] overflow-x-auto font-mono text-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[10px] text-gray-600 dark:text-zinc-300 uppercase tracking-widest">
+                  <tr className="border-b border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[0.625rem] text-gray-600 dark:text-zinc-300 uppercase tracking-widest">
                     <th className="p-3">User</th>
                     <th className="p-3">Target Cohort</th>
                     <th className="p-3">Login Approval</th>
@@ -3577,12 +3577,12 @@ export default function AdminViews({
                         <tr key={student.id || student.email} className="hover:bg-gray-50 dark:hover:bg-zinc-800/60">
                           <td className="p-3">
                             <span className="font-bold text-black dark:text-white uppercase block">{student.name}</span>
-                            <span className="text-[10px] text-gray-400 dark:text-zinc-500">{student.email}</span>
+                            <span className="text-[0.625rem] text-gray-400 dark:text-zinc-500">{student.email}</span>
                           </td>
                           <td className="p-3 text-gray-600 dark:text-zinc-300">{student.targetExam || 'CAT 2026'}</td>
                           <td className="p-3">
                             <div className="flex items-center gap-2">
-                              <span className={`text-[9px] font-bold px-2 py-0.5 border ${
+                              <span className={`text-[0.5625rem] font-bold px-2 py-0.5 border ${
                                 isApproved
                                   ? 'bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300 border-green-300 dark:border-green-800' 
                                   : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800'
@@ -3592,7 +3592,7 @@ export default function AdminViews({
                               <button
                                 type="button"
                                 onClick={() => handleApproveStudent(student.email || student.id, !isApproved)}
-                                className={`text-[9px] font-bold font-mono px-2 py-0.5 border uppercase cursor-pointer transition-colors ${
+                                className={`text-[0.5625rem] font-bold font-mono px-2 py-0.5 border uppercase cursor-pointer transition-colors ${
                                   !isApproved
                                     ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white hover:bg-neutral-800'
                                     : 'border-zinc-400 text-zinc-600 dark:text-zinc-400 hover:border-amber-600 hover:text-amber-600'
@@ -3604,7 +3604,7 @@ export default function AdminViews({
                             </div>
                           </td>
                           <td className="p-3">
-                            <span className={`text-[9px] font-bold px-2 py-0.5 border uppercase ${
+                            <span className={`text-[0.5625rem] font-bold px-2 py-0.5 border uppercase ${
                               isAdmin ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white' : 'bg-surface-low dark:bg-zinc-800 text-black dark:text-white border-black dark:border-white/20'
                             }`}>
                               {isAdmin ? 'Admin' : 'Student'}
@@ -3615,7 +3615,7 @@ export default function AdminViews({
                               <button
                                 onClick={() => handlePromoteAdmin(student.email, false)}
                                 disabled={adminRoleLoading}
-                                className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                                className="border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-1 text-[0.625rem] font-bold uppercase cursor-pointer"
                               >
                                 Revoke Admin
                               </button>
@@ -3623,7 +3623,7 @@ export default function AdminViews({
                               <button
                                 onClick={() => handlePromoteAdmin(student.email, true)}
                                 disabled={adminRoleLoading}
-                                className="border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-zinc-200 px-3 py-1 text-[10px] font-bold uppercase cursor-pointer"
+                                className="border border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-zinc-200 px-3 py-1 text-[0.625rem] font-bold uppercase cursor-pointer"
                               >
                                 Make Admin
                               </button>
@@ -3649,12 +3649,12 @@ export default function AdminViews({
             </div>
             <form onSubmit={handleCreateEvent} className="space-y-3 font-mono text-xs">
               <div>
-                <label htmlFor="evt-title-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Event Title</label>
+                <label htmlFor="evt-title-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Event Title</label>
                 <input id="evt-title-input" required type="text" value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="e.g. AIMCAT Mock 02 Release Window" aria-label="Event Title" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="evt-type-select" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Type</label>
+                  <label htmlFor="evt-type-select" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Type</label>
                   <select id="evt-type-select" value={newEventType} onChange={(e) => setNewEventType(e.target.value)} aria-label="Type" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1">
                     <option value="checkpoint">Checkpoint</option>
                     <option value="deadline">Deadline</option>
@@ -3663,26 +3663,26 @@ export default function AdminViews({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="evt-cat-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Category Tag</label>
+                  <label htmlFor="evt-cat-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Category Tag</label>
                   <input id="evt-cat-input" type="text" value={newEventCategory} onChange={(e) => setNewEventCategory(e.target.value)} aria-label="Category Tag" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="evt-date-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Date (YYYY-MM-DD)</label>
+                  <label htmlFor="evt-date-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Date (YYYY-MM-DD)</label>
                   <input id="evt-date-input" required type="date" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} aria-label="Date" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
                 <div>
-                  <label htmlFor="evt-time-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Time / Window</label>
+                  <label htmlFor="evt-time-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Time / Window</label>
                   <input id="evt-time-input" type="text" value={newEventTime} onChange={(e) => setNewEventTime(e.target.value)} aria-label="Time / Window" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
               </div>
               <div>
-                <label htmlFor="evt-desc-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Description</label>
+                <label htmlFor="evt-desc-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Description</label>
                 <textarea id="evt-desc-input" rows="2" value={newEventDesc} onChange={(e) => setNewEventDesc(e.target.value)} aria-label="Description" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1"></textarea>
               </div>
               <div>
-                <label htmlFor="evt-link-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Meeting / External Link (Optional)</label>
+                <label htmlFor="evt-link-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Meeting / External Link (Optional)</label>
                 <input id="evt-link-input" type="url" value={newEventLink} onChange={(e) => setNewEventLink(e.target.value)} placeholder="https://iimaspirant.in/events/live-session" aria-label="Meeting / External Link" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <button type="submit" className="w-full bg-black dark:bg-white text-white dark:text-black py-2.5 font-bold uppercase tracking-widest mt-2 hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors">
@@ -3703,22 +3703,22 @@ export default function AdminViews({
             </div>
             <form onSubmit={handleCreateAlumniMeet} className="space-y-3 font-mono text-xs">
               <div>
-                <label htmlFor="alumni-title-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Session Title</label>
+                <label htmlFor="alumni-title-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Session Title</label>
                 <input id="alumni-title-input" required type="text" value={newAlumniTitle} onChange={(e) => setNewAlumniTitle(e.target.value)} placeholder="e.g. Cracking DILR Sets under 12 Mins" aria-label="Session Title" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="alumni-spk-name-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Speaker Name</label>
+                  <label htmlFor="alumni-spk-name-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Speaker Name</label>
                   <input id="alumni-spk-name-input" required type="text" value={newAlumniSpeakerName} onChange={(e) => setNewAlumniSpeakerName(e.target.value)} placeholder="e.g. Rohan Malhotra" aria-label="Speaker Name" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
                 <div>
-                  <label htmlFor="alumni-spk-role-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Speaker Current Role</label>
+                  <label htmlFor="alumni-spk-role-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Speaker Current Role</label>
                   <input id="alumni-spk-role-input" type="text" value={newAlumniSpeakerRole} onChange={(e) => setNewAlumniSpeakerRole(e.target.value)} placeholder="e.g. Consultant, McKinsey" aria-label="Speaker Current Role" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="alumni-school-select" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">IIM Campus</label>
+                  <label htmlFor="alumni-school-select" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">IIM Campus</label>
                   <select id="alumni-school-select" value={newAlumniSchool} onChange={(e) => setNewAlumniSchool(e.target.value)} aria-label="IIM Campus" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1">
                     <option value="IIM Ahmedabad">IIM Ahmedabad</option>
                     <option value="IIM Bangalore">IIM Bangalore</option>
@@ -3729,34 +3729,34 @@ export default function AdminViews({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="alumni-batch-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Batch</label>
+                  <label htmlFor="alumni-batch-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Batch</label>
                   <input id="alumni-batch-input" type="text" value={newAlumniBatch} onChange={(e) => setNewAlumniBatch(e.target.value)} placeholder="Class of 2023" aria-label="Batch" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
                 <div>
-                  <label htmlFor="alumni-score-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Verified Score</label>
+                  <label htmlFor="alumni-score-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Verified Score</label>
                   <input id="alumni-score-input" type="text" value={newAlumniCatScore} onChange={(e) => setNewAlumniCatScore(e.target.value)} placeholder="99.8%ile" aria-label="Verified Score" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="alumni-date-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Date (YYYY-MM-DD)</label>
+                  <label htmlFor="alumni-date-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Date (YYYY-MM-DD)</label>
                   <input id="alumni-date-input" required type="date" value={newAlumniDate} onChange={(e) => setNewAlumniDate(e.target.value)} aria-label="Date" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
                 <div>
-                  <label htmlFor="alumni-time-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Time</label>
+                  <label htmlFor="alumni-time-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Time</label>
                   <input id="alumni-time-input" type="text" value={newAlumniTime} onChange={(e) => setNewAlumniTime(e.target.value)} aria-label="Time" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
                 </div>
               </div>
               <div>
-                <label htmlFor="alumni-cat-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Topic Category</label>
+                <label htmlFor="alumni-cat-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Topic Category</label>
                 <input id="alumni-cat-input" type="text" value={newAlumniCategory} onChange={(e) => setNewAlumniCategory(e.target.value)} aria-label="Topic Category" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <div>
-                <label htmlFor="alumni-desc-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Description / Key Takeaways</label>
+                <label htmlFor="alumni-desc-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Description / Key Takeaways</label>
                 <textarea id="alumni-desc-input" rows="2" value={newAlumniDesc} onChange={(e) => setNewAlumniDesc(e.target.value)} aria-label="Description / Key Takeaways" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1"></textarea>
               </div>
               <div>
-                <label htmlFor="alumni-link-input" className="block text-[10px] font-bold uppercase text-gray-500 dark:text-zinc-400">Live Meeting Room Link</label>
+                <label htmlFor="alumni-link-input" className="block text-[0.625rem] font-bold uppercase text-gray-500 dark:text-zinc-400">Live Meeting Room Link</label>
                 <input id="alumni-link-input" type="url" value={newAlumniLink} onChange={(e) => setNewAlumniLink(e.target.value)} aria-label="Live Meeting Room Link" className="w-full p-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white mt-1" />
               </div>
               <button type="submit" className="w-full bg-black dark:bg-white text-white dark:text-black py-2.5 font-bold uppercase tracking-widest mt-2 hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors">

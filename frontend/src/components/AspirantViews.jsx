@@ -651,7 +651,7 @@ export default function AspirantViews({
           </section>
 
           {/* Highlights stat boxes */}
-          <section id="rules" className="py-16 px-6 md:px-12 max-w-[1200px] mx-auto">
+          <section id="rules" className="py-16 px-6 md:px-12 max-w-[75rem] mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="border border-black p-6 bg-white flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 group cursor-pointer">
                 <div>
@@ -659,7 +659,7 @@ export default function AspirantViews({
                   <h3 className="font-display font-bold text-sm uppercase mb-1">Sectional Timers</h3>
                   <p className="text-xs text-gray-500 group-hover:text-gray-300">Precise 40-minute CBT windows mimicking actual IIM environment boundaries.</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[10px] font-bold uppercase">40-Minute Windows</div>
+                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[0.625rem] font-bold uppercase">40-Minute Windows</div>
               </div>
 
               <div className="border border-black p-6 bg-white flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 group cursor-pointer">
@@ -668,7 +668,7 @@ export default function AspirantViews({
                   <h3 className="font-display font-bold text-sm uppercase mb-1">Curriculum Blueprints</h3>
                   <p className="text-xs text-gray-500 group-hover:text-gray-300">Rigorous modular syllabus deconstructions compiled by 100-percentilers.</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[10px] font-bold uppercase">3 Core Sections</div>
+                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[0.625rem] font-bold uppercase">3 Core Sections</div>
               </div>
 
               <div className="border border-black p-6 bg-white flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 group cursor-pointer">
@@ -677,7 +677,7 @@ export default function AspirantViews({
                   <h3 className="font-display font-bold text-sm uppercase mb-1">Granular Scorecards</h3>
                   <p className="text-xs text-gray-500 group-hover:text-gray-300">Predictive percentiles and deep time-spent matrices calculated instantly.</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[10px] font-bold uppercase">Real-Time Data</div>
+                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[0.625rem] font-bold uppercase">Real-Time Data</div>
               </div>
 
               <div className="border border-black p-6 bg-white flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 group cursor-pointer">
@@ -686,14 +686,14 @@ export default function AspirantViews({
                   <h3 className="font-display font-bold text-sm uppercase mb-1">Adaptive Drills</h3>
                   <p className="text-xs text-gray-500 group-hover:text-gray-300">Custom practice sets dynamically tailored to fix weak category areas.</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[10px] font-bold uppercase">Personalized</div>
+                <div className="mt-6 pt-4 border-t border-gray-200 group-hover:border-gray-800 text-[0.625rem] font-bold uppercase">Personalized</div>
               </div>
             </div>
           </section>
 
           {/* Bento Grid */}
           <section className="bg-surface-low border-t border-black py-20 px-6 md:px-12">
-            <div className="max-w-[1200px] mx-auto">
+            <div className="max-w-[75rem] mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-8 border border-black p-10 flex flex-col justify-end bg-white relative overflow-hidden group min-h-[300px]">
                   <div className="z-10 max-w-md space-y-3">
@@ -711,7 +711,7 @@ export default function AspirantViews({
                 <div className="lg:col-span-4 flex flex-col gap-6">
                   <div className="bg-black text-white p-8 flex flex-col justify-center items-center text-center border border-black">
                     <span className="font-display text-4xl font-black mb-1">99.9+</span>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Percentile Goal Cohort</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">Percentile Goal Cohort</span>
                   </div>
 
                   <div className="border border-black bg-white p-6">
@@ -719,11 +719,11 @@ export default function AspirantViews({
                     <ul className="space-y-3 text-xs">
                       <li className="flex justify-between items-center border-b border-gray-100 pb-1.5">
                         <span className="font-medium text-black">National Mock CAT 04</span>
-                        <span className="font-mono bg-black text-white px-2 py-0.5 text-[9px] uppercase font-bold">LIVE</span>
+                        <span className="font-mono bg-black text-white px-2 py-0.5 text-[0.5625rem] uppercase font-bold">LIVE</span>
                       </li>
                       <li className="flex justify-between items-center border-b border-gray-100 pb-1.5">
                         <span className="font-medium text-black">IPMAT Rohtak Prelim</span>
-                        <span className="font-mono text-gray-500 text-[10px]">July 20</span>
+                        <span className="font-mono text-gray-500 text-[0.625rem]">July 20</span>
                       </li>
                     </ul>
                   </div>
@@ -736,7 +736,7 @@ export default function AspirantViews({
 
       {/* VIEW 2: COURSES LIST CATALOG */}
       {view === 'courses' && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <header className="border-l-4 border-black pl-6">
             <h1 className="font-display text-2xl md:text-3xl font-black text-black uppercase">
               {isUserSignedIn ? "Your Assigned Curriculum" : "Master your exams with our expert courses."}
@@ -821,15 +821,15 @@ export default function AspirantViews({
 
                 {/* Filter Tags */}
                 <div className="flex gap-2 items-center text-xs flex-wrap">
-                  <span className="font-bold text-gray-500 uppercase tracking-widest text-[10px]">Active Filters:</span>
-                  <button type="button" className="flex items-center gap-1 bg-black text-white px-2.5 py-1 text-[11px] rounded-xs font-medium">
+                  <span className="font-bold text-gray-500 uppercase tracking-widest text-[0.625rem]">Active Filters:</span>
+                  <button type="button" className="flex items-center gap-1 bg-black text-white px-2.5 py-1 text-[0.6875rem] rounded-xs font-medium">
                     {categoryFilter === 'All' ? 'All Courses' : categoryFilter}
-                    <span className="material-symbols-outlined text-[14px]">close</span>
+                    <span className="material-symbols-outlined text-[0.875rem]">close</span>
                   </button>
                   {priceFilter !== 'All' && (
-                    <button type="button" className="flex items-center gap-1 bg-black text-white px-2.5 py-1 text-[11px] rounded-xs font-medium">
+                    <button type="button" className="flex items-center gap-1 bg-black text-white px-2.5 py-1 text-[0.6875rem] rounded-xs font-medium">
                       {priceFilter === 'under5000' ? 'Under ₹5k' : priceFilter === '5000to15000' ? '₹5k-₹15k' : 'Premium'}
-                      <span className="material-symbols-outlined text-[14px]">close</span>
+                      <span className="material-symbols-outlined text-[0.875rem]">close</span>
                     </button>
                   )}
                   <button
@@ -839,7 +839,7 @@ export default function AspirantViews({
                       setPriceFilter("All");
                       setCourseSearch("");
                     }}
-                    className="text-[11px] font-bold text-black underline underline-offset-2 ml-2 hover:text-gray-500"
+                    className="text-[0.6875rem] font-bold text-black underline underline-offset-2 ml-2 hover:text-gray-500"
                   >
                     Clear all
                   </button>
@@ -872,13 +872,13 @@ export default function AspirantViews({
                           className="w-full h-full object-cover grayscale transition-transform duration-300 group-hover:scale-105"
                         />
                         {course.tag && (
-                          <div className="absolute top-3 left-3 bg-black text-white px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase">
+                          <div className="absolute top-3 left-3 bg-black text-white px-2 py-0.5 text-[0.5625rem] font-bold tracking-widest uppercase">
                             {course.tag}
                           </div>
                         )}
                         {isCourseEnrolled(course.title) && (
-                          <div className="absolute top-3 right-3 bg-emerald-700 text-white px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase flex items-center gap-1 shadow-xs">
-                            <span className="material-symbols-outlined text-[12px]">verified</span>
+                          <div className="absolute top-3 right-3 bg-emerald-700 text-white px-2 py-0.5 text-[0.5625rem] font-bold tracking-widest uppercase flex items-center gap-1 shadow-xs">
+                            <span className="material-symbols-outlined text-[0.75rem]">verified</span>
                             <span>Granted Access</span>
                           </div>
                         )}
@@ -886,7 +886,7 @@ export default function AspirantViews({
 
                       <div className="p-5 flex flex-col flex-grow justify-between space-y-4">
                         <div className="space-y-1">
-                          <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                          <div className="flex justify-between items-center text-[0.625rem] font-bold uppercase tracking-wider text-gray-500">
                             <span>{course.category}</span>
                             <div className="flex items-center gap-0.5">
                               <span className="material-symbols-outlined text-black text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
@@ -899,20 +899,20 @@ export default function AspirantViews({
                         </div>
 
                         <div className="space-y-4 pt-2">
-                          <div className="flex items-center gap-4 text-[11px] text-gray-500 font-mono border-t border-gray-100 pt-3">
+                          <div className="flex items-center gap-4 text-[0.6875rem] text-gray-500 font-mono border-t border-gray-100 pt-3">
                             <div className="flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[15px]">schedule</span>
+                              <span className="material-symbols-outlined text-[0.9375rem]">schedule</span>
                               <span>{course.duration}</span>
                             </div>
                             <div className="flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[15px]">menu_book</span>
+                              <span className="material-symbols-outlined text-[0.9375rem]">menu_book</span>
                               <span>{course.modules}</span>
                             </div>
                           </div>
 
                           <div className="flex justify-between items-center pt-2">
                             <div className="flex flex-col">
-                              <span className="text-[10px] text-gray-400 line-through font-mono leading-none">{course.originalPrice}</span>
+                              <span className="text-[0.625rem] text-gray-400 line-through font-mono leading-none">{course.originalPrice}</span>
                               <span className="font-display font-black text-lg text-black">{course.priceLabel}</span>
                             </div>
                             <button
@@ -944,9 +944,9 @@ export default function AspirantViews({
         <div className="animate-fadeIn">
           {/* Cover Header Banner */}
           <section className="bg-black text-white py-16 md:py-24 px-6 md:px-12">
-            <div className="max-w-[1200px] mx-auto space-y-6">
+            <div className="max-w-[75rem] mx-auto space-y-6">
               <div className="inline-block border border-white px-2.5 py-1 rounded-xs">
-                <span className="font-bold text-[10px] uppercase tracking-widest text-white">{selectedCourse.category}</span>
+                <span className="font-bold text-[0.625rem] uppercase tracking-widest text-white">{selectedCourse.category}</span>
               </div>
               <h1 className="font-display text-3xl md:text-5xl font-black max-w-4xl uppercase leading-none">
                 {selectedCourse.title}
@@ -969,7 +969,7 @@ export default function AspirantViews({
           </section>
 
           {/* Details split screen layout */}
-          <div className="max-w-[1200px] mx-auto px-6 md:px-12 py-12">
+          <div className="max-w-[75rem] mx-auto px-6 md:px-12 py-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               
               {/* Left Column content: What you learn, syllabus, instructor */}
@@ -1010,7 +1010,7 @@ export default function AspirantViews({
                             <span className="font-display font-black text-sm text-black">{title}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            {lectures && <span className="font-mono text-[10px] text-gray-500">{lectures}</span>}
+                            {lectures && <span className="font-mono text-[0.625rem] text-gray-500">{lectures}</span>}
                             <span className="material-symbols-outlined text-black">expand_more</span>
                           </div>
                         </div>
@@ -1033,7 +1033,7 @@ export default function AspirantViews({
                     <div className="space-y-2 text-xs">
                       <div>
                         <h3 className="font-display font-black text-sm text-black">{selectedCourse.instructor}</h3>
-                        <p className="font-mono text-gray-500 uppercase text-[9px] tracking-wider font-bold">{selectedCourse.instructorTitle}</p>
+                        <p className="font-mono text-gray-500 uppercase text-[0.5625rem] tracking-wider font-bold">{selectedCourse.instructorTitle}</p>
                       </div>
                       <p className="text-gray-600 leading-relaxed font-sans">
                         An expert mentor with a decades-long pedigree preparing MBA aspirants. Specialized in mapping highly conceptual shortcuts that prioritize logic over complex calculus, ensuring candidates perform optimally under competitive stress.
@@ -1061,7 +1061,7 @@ export default function AspirantViews({
                     <div className="flex items-baseline gap-3">
                       <span className="font-display font-black text-2xl text-black">{selectedCourse.priceLabel}</span>
                       <span className="text-xs text-gray-400 line-through font-mono">{selectedCourse.originalPrice}</span>
-                      <span className="text-[10px] font-bold text-black border border-black px-1.5 py-0.2 uppercase font-mono">60% OFF</span>
+                      <span className="text-[0.625rem] font-bold text-black border border-black px-1.5 py-0.2 uppercase font-mono">60% OFF</span>
                     </div>
 
                     <div className="space-y-2">
@@ -1086,7 +1086,7 @@ export default function AspirantViews({
                             <span className="material-symbols-outlined text-sm">lock</span>
                             <span>Not Assigned To Your Account</span>
                           </button>
-                          <p className="text-[10px] text-gray-500 font-mono text-center">
+                          <p className="text-[0.625rem] text-gray-500 font-mono text-center">
                             Courses are manually granted by administration.
                           </p>
                         </div>
@@ -1111,21 +1111,21 @@ export default function AspirantViews({
                       </button>
                     </div>
 
-                    <p className="text-center text-[10px] text-gray-400 font-mono">Academic Verification & Manual Assignment Portal</p>
+                    <p className="text-center text-[0.625rem] text-gray-400 font-mono">Academic Verification & Manual Assignment Portal</p>
 
                     <div className="border-t border-gray-100 pt-4 space-y-3 text-xs text-gray-700">
-                      <h4 className="font-bold text-[10px] uppercase tracking-widest text-black">This syllabus includes:</h4>
+                      <h4 className="font-bold text-[0.625rem] uppercase tracking-widest text-black">This syllabus includes:</h4>
                       <ul className="space-y-2 font-medium">
                         <li className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[16px]">movie</span>
+                          <span className="material-symbols-outlined text-[1rem]">movie</span>
                           <span>42 hours of structured video lessons</span>
                         </li>
                         <li className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[16px]">description</span>
+                          <span className="material-symbols-outlined text-[1rem]">description</span>
                           <span>50 downloadable syllabus documents</span>
                         </li>
                         <li className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[16px]">devices</span>
+                          <span className="material-symbols-outlined text-[1rem]">devices</span>
                           <span>Access on dynamic mobile, tab, and browser</span>
                         </li>
                       </ul>
@@ -1141,7 +1141,7 @@ export default function AspirantViews({
 
               {/* VIEW 4: MOCK TESTS DASHBOARD */}
       {view === 'mock-tests' && (
-        <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
+        <div className="p-6 md:p-12 max-w-[75rem] mx-auto w-full space-y-8 animate-fadeIn">
           <div>
             <h1 className="font-display text-2xl md:text-3xl font-black text-black uppercase tracking-tight">Mock Assessment Center</h1>
             <p className="text-xs text-gray-600 mt-1 max-w-xl">
@@ -1163,7 +1163,7 @@ export default function AspirantViews({
                     <div>
                       <div className="flex justify-between items-start mb-3">
                         <span className="material-symbols-outlined text-3xl text-black">assignment_turned_in</span>
-                        <span className="text-[10px] font-bold border border-black px-2 py-0.2 uppercase font-mono">
+                        <span className="text-[0.625rem] font-bold border border-black px-2 py-0.2 uppercase font-mono">
                           {mock.tag}
                         </span>
                       </div>
@@ -1181,7 +1181,7 @@ export default function AspirantViews({
                     </div>
                     {testAttempts && testAttempts.some(a => String(a.mockId) === String(mock.id) || a.testTitle?.toLowerCase() === mock.title?.toLowerCase()) ? (
                       <div className="space-y-2">
-                        <div className="flex justify-between items-center text-[10px] font-mono font-bold text-gray-500 border-t border-gray-100 pt-2">
+                        <div className="flex justify-between items-center text-[0.625rem] font-mono font-bold text-gray-500 border-t border-gray-100 pt-2">
                           <span className="text-green-700 font-bold flex items-center gap-1">
                             <span className="material-symbols-outlined text-xs">check_circle</span> Attempt Completed
                           </span>
@@ -1202,7 +1202,7 @@ export default function AspirantViews({
                               setTestScoreMetrics(null);
                               setView('analysis', mock);
                             }}
-                            className="border border-black bg-white text-black py-2.5 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-100 transition-colors active:scale-95 font-mono text-center"
+                            className="border border-black bg-white text-black py-2.5 font-bold uppercase tracking-wider text-[0.6875rem] hover:bg-gray-100 transition-colors active:scale-95 font-mono text-center"
                           >
                             View Analysis
                           </button>
@@ -1219,7 +1219,7 @@ export default function AspirantViews({
                               setCheckTerms(false);
                               setView('pre-test', mock);
                             }}
-                            className="bg-black text-white border border-black py-2.5 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-800 transition-colors active:scale-95 font-mono text-center"
+                            className="bg-black text-white border border-black py-2.5 font-bold uppercase tracking-wider text-[0.6875rem] hover:bg-gray-800 transition-colors active:scale-95 font-mono text-center"
                           >
                             Retake Test
                           </button>
@@ -1282,7 +1282,7 @@ export default function AspirantViews({
                     className="w-12 h-12 grayscale border border-black rounded-xs shrink-0 object-cover"
                   />
                   <div>
-                    <p className="font-bold uppercase tracking-widest text-[9px] text-gray-500">Mentor Guidance</p>
+                    <p className="font-bold uppercase tracking-widest text-[0.5625rem] text-gray-500">Mentor Guidance</p>
                     <p className="text-gray-700 italic leading-snug">"Prioritize DILR matrices. Speed is a byproduct of pure pattern recognition."</p>
                   </div>
                 </div>
@@ -1297,13 +1297,13 @@ export default function AspirantViews({
                       <div key={att.id || idx} className="bg-white border border-gray-200 p-3 flex justify-between items-center">
                         <div>
                           <p className="font-bold text-black">{att.testTitle || 'Mock Assessment'}</p>
-                          <p className="text-[10px] text-gray-400 font-mono">{att.date || 'Recent'}</p>
+                          <p className="text-[0.625rem] text-gray-400 font-mono">{att.date || 'Recent'}</p>
                         </div>
                         <span className="font-display font-black text-black">{att.percentile || 0} %ile</span>
                       </div>
                     ))
                   ) : (
-                    <p className="text-[11px] text-gray-500 font-mono italic">No attempts recorded yet.</p>
+                    <p className="text-[0.6875rem] text-gray-500 font-mono italic">No attempts recorded yet.</p>
                   )}
                 </div>
               </div>
@@ -1314,7 +1314,7 @@ export default function AspirantViews({
 
       {/* AUTH GATING BARRIER FOR MOCK EXAMS & ANALYSIS */}
       {(view === 'pre-test' || view === 'exam' || view === 'analysis') && !isUserSignedIn && (
-        <div className="p-6 md:p-12 max-w-[650px] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
+        <div className="p-6 md:p-12 max-w-[40.625rem] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
           <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 space-y-6 shadow-sm transition-colors">
             <div className="w-14 h-14 bg-black dark:bg-white text-white dark:text-black mx-auto flex items-center justify-center rounded-full">
               <span className="material-symbols-outlined text-3xl">lock</span>
@@ -1351,7 +1351,7 @@ export default function AspirantViews({
 
       {/* ACCESS GATING BARRIER FOR UNASSIGNED MOCK EXAMS */}
       {(view === 'pre-test' || view === 'exam' || view === 'analysis') && isUserSignedIn && activeMock && !activeMockAllowed && (
-        <div className="p-6 md:p-12 max-w-[650px] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
+        <div className="p-6 md:p-12 max-w-[40.625rem] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
           <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 space-y-6 shadow-sm transition-colors">
             <div className="w-14 h-14 bg-black dark:bg-white text-white dark:text-black mx-auto flex items-center justify-center rounded-full">
               <span className="material-symbols-outlined text-3xl">lock</span>
@@ -1381,7 +1381,7 @@ export default function AspirantViews({
 
       {/* VIEW 5: PRE-TEST ACKNOWLEDGEMENT */}
       {view === 'pre-test' && isUserSignedIn && activeMock && activeMockAllowed && (
-        <div className="px-4 py-6 sm:p-8 md:p-12 max-w-[1050px] mx-auto w-full space-y-6 sm:space-y-8 animate-fadeIn">
+        <div className="px-4 py-6 sm:p-8 md:p-12 max-w-[65.625rem] mx-auto w-full space-y-6 sm:space-y-8 animate-fadeIn">
           <div>
             <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-black text-black dark:text-white uppercase tracking-tight">CBT Exam Rules: {activeMock.title}</h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Please review the official examination parameters and code of conduct before proceeding. Once started, the timer cannot be paused.</p>
@@ -1391,30 +1391,30 @@ export default function AspirantViews({
             <div className="lg:col-span-5 space-y-4">
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="p-3 sm:p-4 border border-black dark:border-white/20 bg-white dark:bg-[#181818]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Total Sections</p>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Total Sections</p>
                   <p className="font-display font-black text-base sm:text-lg text-black dark:text-white">{String(activeSections.length).padStart(2, '0')}</p>
                 </div>
                 <div className="p-3 sm:p-4 border border-black dark:border-white/20 bg-white dark:bg-[#181818]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Total Questions</p>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Total Questions</p>
                   <p className="font-display font-black text-base sm:text-lg text-black dark:text-white">{activeMock.questionsCount || activeSections.reduce((total, section) => total + (section.questions?.length || 0), 0)}</p>
                 </div>
                 <div className="p-3 sm:p-4 border border-black dark:border-white/20 bg-white dark:bg-[#181818]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Assessment Time</p>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Assessment Time</p>
                   <p className="font-display font-black text-base sm:text-lg text-black dark:text-white">{activeMock.durationMinutes || activeSections.reduce((total, section) => total + (section.timeLimitMinutes || 0), 0)} Min</p>
                 </div>
                 <div className="p-3 sm:p-4 border border-black dark:border-white/20 bg-white dark:bg-[#181818]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Test Level</p>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 font-mono">Test Level</p>
                   <p className="font-display font-black text-base sm:text-lg text-black dark:text-white truncate">{activeMock.tag}</p>
                 </div>
               </div>
 
               {/* Exam Protocol & Environment Highlights (Replaces external image) */}
               <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-4 sm:p-5 space-y-3 font-mono text-xs">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-black dark:border-white/20 pb-2 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-black dark:border-white/20 pb-2 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[1rem]">verified_user</span>
                   <span>CBT Proctoring Protocol</span>
                 </p>
-                <div className="space-y-2.5 text-[11px]">
+                <div className="space-y-2.5 text-[0.6875rem]">
                   <div className="flex items-center justify-between">
                     <span className="text-gray-500 dark:text-gray-400">Sectional Lock:</span>
                     <span className="font-bold text-black dark:text-white">Strict Timed Window</span>
@@ -1442,21 +1442,21 @@ export default function AspirantViews({
                   <li className="flex gap-2.5 items-start">
                     <span className="material-symbols-outlined text-black dark:text-white mt-0.5 shrink-0">check_circle</span>
                     <div>
-                      <p className="font-bold text-black dark:text-white uppercase text-[10px] tracking-widest">Electronic Prohibition</p>
+                      <p className="font-bold text-black dark:text-white uppercase text-[0.625rem] tracking-widest">Electronic Prohibition</p>
                       <p className="text-gray-600 dark:text-gray-400 leading-snug">Calculators, mobile devices, or secondary physical paperwork are strictly forbidden. Only the provided virtual on-screen scientific calculator is permitted.</p>
                     </div>
                   </li>
                   <li className="flex gap-2.5 items-start">
                     <span className="material-symbols-outlined text-black dark:text-white mt-0.5 shrink-0">check_circle</span>
                     <div>
-                      <p className="font-bold text-black dark:text-white uppercase text-[10px] tracking-widest">Marking Index</p>
+                      <p className="font-bold text-black dark:text-white uppercase text-[0.625rem] tracking-widest">Marking Index</p>
                       <p className="text-gray-600 dark:text-gray-400 leading-snug">For Multiple Choice Questions, you are awarded +3 marks for a correct response, and -1 mark is deducted for incorrect answers. No penalty is given for unattempted sets.</p>
                     </div>
                   </li>
                   <li className="flex gap-2.5 items-start">
                     <span className="material-symbols-outlined text-black dark:text-white mt-0.5 shrink-0">check_circle</span>
                     <div>
-                      <p className="font-bold text-black dark:text-white uppercase text-[10px] tracking-widest">Tab Switching Disqualification</p>
+                      <p className="font-bold text-black dark:text-white uppercase text-[0.625rem] tracking-widest">Tab Switching Disqualification</p>
                       <p className="text-gray-600 dark:text-gray-400 leading-snug">Any external browser window changes, minimization events, or tab switches will trigger immediate test termination to preserve exam security bounds.</p>
                     </div>
                   </li>
@@ -1530,7 +1530,7 @@ export default function AspirantViews({
           {/* Top CBT Exam Bar */}
           <div className="h-11 bg-[#356588] text-white px-3 sm:px-4 flex items-center justify-between shadow-xs shrink-0 select-none">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <h1 className="text-[#f5d76e] font-bold text-xs sm:text-sm tracking-wide uppercase font-sans truncate max-w-[140px] xs:max-w-[220px] sm:max-w-none">
+              <h1 className="text-[#f5d76e] font-bold text-xs sm:text-sm tracking-wide uppercase font-sans truncate max-w-[8.75rem] xs:max-w-[13.75rem] sm:max-w-none">
                 {activeMock.title || "iCAT MOCK 1 2026"}
               </h1>
             </div>
@@ -1550,7 +1550,7 @@ export default function AspirantViews({
                   className="bg-[#2f74a8] hover:bg-[#256291] text-white text-xs font-bold px-2 sm:px-2.5 py-1 rounded shadow-xs transition-colors active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-1"
                   title="Submit current section and proceed"
                 >
-                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                  <span className="material-symbols-outlined text-[0.9375rem]">arrow_forward</span>
                   <span className="hidden xs:inline">Next Section</span>
                   <span className="xs:hidden">Next Sec</span>
                 </button>
@@ -1561,7 +1561,7 @@ export default function AspirantViews({
                   className="bg-[#10a54a] hover:bg-[#0da044] text-white text-xs font-bold px-2.5 sm:px-3 py-1 rounded shadow-xs transition-colors active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-1"
                   title="Submit examination"
                 >
-                  <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                  <span className="material-symbols-outlined text-[0.9375rem]">check_circle</span>
                   <span>Submit Exam</span>
                 </button>
               )}
@@ -1612,7 +1612,7 @@ export default function AspirantViews({
                 className="p-1 border border-[#c8d2dc] hover:bg-gray-100 rounded text-[#4a5568] transition-colors cursor-pointer"
                 title="On-Screen Scientific Calculator"
               >
-                <span className="material-symbols-outlined block text-[17px]">calculate</span>
+                <span className="material-symbols-outlined block text-[1.0625rem]">calculate</span>
               </button>
               <button
                 type="button"
@@ -1626,7 +1626,7 @@ export default function AspirantViews({
                 className="p-1 border border-[#c8d2dc] hover:bg-gray-100 rounded text-[#4a5568] transition-colors cursor-pointer"
                 title="Toggle Fullscreen"
               >
-                <span className="material-symbols-outlined block text-[17px]">crop_free</span>
+                <span className="material-symbols-outlined block text-[1.0625rem]">crop_free</span>
               </button>
               <div className="font-mono text-xs sm:text-sm font-semibold text-[#222222] whitespace-nowrap">
                 Time Left: <span className="font-bold">{formatTime(secondsRemaining)}</span>
@@ -1643,7 +1643,7 @@ export default function AspirantViews({
                 mobileExamTab === 'question' ? 'bg-[#1976d2] text-white shadow-xs' : 'bg-white hover:bg-gray-50 text-[#333]'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">help</span>
+              <span className="material-symbols-outlined text-[1rem]">help</span>
               <span>Question</span>
             </button>
             <button
@@ -1653,7 +1653,7 @@ export default function AspirantViews({
                 mobileExamTab === 'passage' ? 'bg-[#1976d2] text-white shadow-xs' : 'bg-white hover:bg-gray-50 text-[#333]'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">menu_book</span>
+              <span className="material-symbols-outlined text-[1rem]">menu_book</span>
               <span>Passage</span>
             </button>
             <button
@@ -1663,9 +1663,9 @@ export default function AspirantViews({
                 mobileExamTab === 'palette' ? 'bg-[#1976d2] text-white shadow-xs' : 'bg-white hover:bg-gray-50 text-[#333]'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">grid_view</span>
+              <span className="material-symbols-outlined text-[1rem]">grid_view</span>
               <span>Palette</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+              <span className={`px-1.5 py-0.5 rounded-full text-[0.625rem] font-bold leading-none ${
                 mobileExamTab === 'palette' ? 'bg-white/25 text-white' : 'bg-blue-100 text-[#1976d2]'
               }`}>
                 {answeredCount}/{currentQuestions.length}
@@ -1694,7 +1694,7 @@ export default function AspirantViews({
                         {currentQ?.passageTitle || (currentQ?.passage ? "Reading Comprehension / Set Context" : (activeMock.passageTitle || "The passage below is accompanied by four questions. Based on the passage, choose the best answer for each question."))}
                       </h2>
                       {currentQ?.passage && (
-                        <span className="hidden sm:inline-block text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded shrink-0 ml-2">
+                        <span className="hidden sm:inline-block text-[0.625rem] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded shrink-0 ml-2">
                           RC / Set Context
                         </span>
                       )}
@@ -1713,7 +1713,7 @@ export default function AspirantViews({
                     className="w-4 h-9 bg-black hover:bg-gray-800 text-white flex items-center justify-center rounded-r cursor-pointer shadow-sm transition-colors"
                     title={isPassageCollapsed ? "Expand Passage" : "Collapse Passage"}
                   >
-                    <span className="material-symbols-outlined text-[14px]">
+                    <span className="material-symbols-outlined text-[0.875rem]">
                       {isPassageCollapsed ? "chevron_right" : "chevron_left"}
                     </span>
                   </button>
@@ -1737,7 +1737,7 @@ export default function AspirantViews({
                             alt={`Diagram for Question ${currentQ.number || (currentQuestionIndex + 1)}`}
                             className="max-h-80 max-w-full object-contain rounded shadow-xs"
                           />
-                          <span className="text-[10px] text-gray-500 font-mono mt-1">Figure / Problem Diagram</span>
+                          <span className="text-[0.625rem] text-gray-500 font-mono mt-1">Figure / Problem Diagram</span>
                         </div>
                       )}
 
@@ -1839,7 +1839,7 @@ export default function AspirantViews({
                     }`}
                     title={currentSectionIndex < activeSections.length - 1 ? "Advance to Next Section" : "Submit Examination"}
                   >
-                    <span className="material-symbols-outlined text-[14px]">
+                    <span className="material-symbols-outlined text-[0.875rem]">
                       {currentSectionIndex < activeSections.length - 1 ? "arrow_forward" : "check_circle"}
                     </span>
                     <span>{currentSectionIndex < activeSections.length - 1 ? "Next Sec" : "Submit"}</span>
@@ -1857,7 +1857,7 @@ export default function AspirantViews({
                     className="w-full lg:w-auto px-6 py-2.5 lg:py-1.5 bg-[#1976d2] hover:bg-[#1565c0] text-white font-bold rounded text-xs shadow-xs active:scale-[0.98] lg:active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <span>Save &amp; Next</span>
-                    <span className="material-symbols-outlined text-[16px] lg:hidden">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[1rem] lg:hidden">arrow_forward</span>
                   </button>
                 )}
 
@@ -1886,12 +1886,12 @@ export default function AspirantViews({
                     className="lg:hidden text-xs text-[#1976d2] font-semibold flex items-center gap-1 hover:underline cursor-pointer bg-blue-50 px-2 py-1 rounded"
                   >
                     <span>To Question</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[0.875rem]">arrow_forward</span>
                   </button>
                 </div>
 
                 {/* Legend Status Counters */}
-                <div className="grid grid-cols-2 gap-x-2 gap-y-2 text-[11px] text-[#333333]">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2 text-[0.6875rem] text-[#333333]">
                   {/* Answered */}
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 shrink-0 flex items-center justify-center font-bold text-xs text-white cbt-shape-answered bg-[#10a54a]">
@@ -1905,7 +1905,7 @@ export default function AspirantViews({
                     <div className="w-7 h-7 shrink-0 flex items-center justify-center font-bold text-xs text-white cbt-shape-not-answered bg-[#eb3b3b]">
                       {notAnsweredCount}
                     </div>
-                    <div className="leading-tight text-[10px]">
+                    <div className="leading-tight text-[0.625rem]">
                       Not<br/>Answered
                     </div>
                   </div>
@@ -1923,7 +1923,7 @@ export default function AspirantViews({
                     <div className="w-7 h-7 shrink-0 flex items-center justify-center font-bold text-xs text-white rounded-full bg-[#7e3f98]">
                       {markedCount}
                     </div>
-                    <div className="leading-tight text-[10px]">
+                    <div className="leading-tight text-[0.625rem]">
                       Marked for<br/>Review
                     </div>
                   </div>
@@ -1934,7 +1934,7 @@ export default function AspirantViews({
                       {answeredMarkedCount}
                       <span className="w-2 h-2 bg-[#10a54a] rounded-full border border-white absolute -bottom-0.5 -right-0.5" />
                     </div>
-                    <span className="leading-tight text-[10px]">Answered &amp; Marked for review</span>
+                    <span className="leading-tight text-[0.625rem]">Answered &amp; Marked for review</span>
                   </div>
                 </div>
 
@@ -2004,7 +2004,7 @@ export default function AspirantViews({
 
           {/* Bottom Exam Status and Action Bar - Always visible across bottom */}
           <footer className="bg-[#f8fafc] border-t border-[#c8d2dc] px-4 md:px-6 py-2.5 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-2 text-xs select-none">
-            <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs text-gray-700 font-semibold">
+            <div className="flex items-center gap-2 font-mono text-[0.6875rem] sm:text-xs text-gray-700 font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#1976d2]" />
               <span>Current Section: <strong className="text-black">{currentSection.title}</strong></span>
               <span>•</span>
@@ -2027,7 +2027,7 @@ export default function AspirantViews({
                   onClick={() => setShowSubmitModal(true)}
                   className="w-full sm:w-auto bg-[#10a54a] hover:bg-[#0da044] text-white px-6 py-1.5 font-bold uppercase tracking-wider text-xs rounded transition-colors shadow-xs active:scale-95 cursor-pointer text-center flex items-center justify-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span className="material-symbols-outlined text-[1rem]">check_circle</span>
                   <span>Submit Final Test</span>
                 </button>
               )}
@@ -2061,7 +2061,7 @@ export default function AspirantViews({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 pl-2">
                         {q.options.map((opt) => (
                           <div key={opt.key} className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full border border-gray-400 flex items-center justify-center text-[10px] font-bold">
+                            <span className="w-5 h-5 rounded-full border border-gray-400 flex items-center justify-center text-[0.625rem] font-bold">
                               {opt.key}
                             </span>
                             <span>{opt.text}</span>
@@ -2092,7 +2092,7 @@ export default function AspirantViews({
                 {/* Modal Header */}
                 <div className="bg-[#356588] text-white px-4 sm:px-5 py-3 flex justify-between items-center shrink-0">
                   <h3 className="font-bold text-sm tracking-wide text-[#f5d76e] flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[18px]">
+                    <span className="material-symbols-outlined text-[1.125rem]">
                       {currentSectionIndex < activeSections.length - 1 ? "arrow_forward" : "fact_check"}
                     </span>
                     {currentSectionIndex < activeSections.length - 1
@@ -2148,7 +2148,7 @@ export default function AspirantViews({
                   {currentSectionIndex < activeSections.length - 1 ? (
                     !isCurrentSecCompleted ? (
                       <div className="bg-amber-50 border border-amber-300 p-3 rounded text-amber-900 text-xs leading-relaxed flex items-start gap-2">
-                        <span className="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">warning</span>
+                        <span className="material-symbols-outlined text-amber-600 text-[1.125rem] shrink-0 mt-0.5">warning</span>
                         <div>
                           <strong className="block font-semibold">Section Incomplete ({currentSecUnattempted.length} remaining)</strong>
                           <span>You cannot switch to <strong>{activeSections[currentSectionIndex + 1]?.title}</strong> until all <strong>{currentSecQuestions.length}</strong> questions in <strong>{currentSection.title}</strong> are answered ({currentSecUnattempted.length} remaining) or section time expires.</span>
@@ -2156,7 +2156,7 @@ export default function AspirantViews({
                       </div>
                     ) : (
                       <div className="bg-green-50 border border-green-200 p-3 rounded text-green-900 text-xs leading-relaxed flex items-start gap-2">
-                        <span className="material-symbols-outlined text-green-600 text-[18px] shrink-0 mt-0.5">check_circle</span>
+                        <span className="material-symbols-outlined text-green-600 text-[1.125rem] shrink-0 mt-0.5">check_circle</span>
                         <div>
                           <strong className="block font-semibold text-green-800">All Questions in Section Answered!</strong>
                           <span>You have answered every question in <strong>{currentSection.title}</strong>. You may now proceed to <strong>{activeSections[currentSectionIndex + 1]?.title}</strong>.</span>
@@ -2165,7 +2165,7 @@ export default function AspirantViews({
                     )
                   ) : (
                     <div className="bg-blue-50 border border-blue-200 p-3 rounded text-blue-900 text-xs leading-relaxed flex items-start gap-2">
-                      <span className="material-symbols-outlined text-blue-600 text-[18px] shrink-0 mt-0.5">help</span>
+                      <span className="material-symbols-outlined text-blue-600 text-[1.125rem] shrink-0 mt-0.5">help</span>
                       <div>
                         <strong className="block font-semibold text-blue-900">Final Exam Submission</strong>
                         <span>You are finalizing your complete mock test. All sections will be locked and your final score, percentile, and analytics will be calculated.</span>
@@ -2202,7 +2202,7 @@ export default function AspirantViews({
                       }`}
                     >
                       <span>Proceed to Next Section ({activeSections[currentSectionIndex + 1]?.title})</span>
-                      <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                      <span className="material-symbols-outlined text-[0.9375rem]">arrow_forward</span>
                     </button>
                   ) : (
                     /* In final section: Submit Entire Exam */
@@ -2214,7 +2214,7 @@ export default function AspirantViews({
                       }}
                       className="order-1 sm:order-2 px-5 py-2 text-xs font-bold rounded text-center whitespace-nowrap shadow-xs flex items-center justify-center gap-1 transition-colors bg-[#10a54a] hover:bg-[#0da044] text-white cursor-pointer active:scale-95"
                     >
-                      <span className="material-symbols-outlined text-[15px]">check_circle</span>
+                      <span className="material-symbols-outlined text-[0.9375rem]">check_circle</span>
                       <span>Submit Entire Exam</span>
                     </button>
                   )}
@@ -2274,7 +2274,7 @@ export default function AspirantViews({
       {/* VIEW 7: TEST ANALYSIS & SCORE SUMMARY */}
       {view === 'analysis' && isUserSignedIn && testScoreMetrics && activeMock && activeMockAllowed && (
         <ScreenShield isActive={true} user={currentUser}>
-          <div className="relative p-6 md:p-12 max-w-[950px] mx-auto w-full space-y-8 animate-fadeIn text-black dark:text-white protected-exam-zone">
+          <div className="relative p-6 md:p-12 max-w-[59.375rem] mx-auto w-full space-y-8 animate-fadeIn text-black dark:text-white protected-exam-zone">
             <ExamWatermark user={currentUser} />
             <header className="text-center space-y-2">
             <span className="material-symbols-outlined text-4xl text-black dark:text-yellow-400">emoji_events</span>
@@ -2285,13 +2285,13 @@ export default function AspirantViews({
           {/* Stats breakdown grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-6 text-center space-y-1 transition-colors">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Total Score</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Total Score</p>
               <p className="font-display font-black text-2xl text-black dark:text-white">
                 {testScoreMetrics.totalMarks} <span className="text-xs font-mono font-normal text-gray-400 dark:text-gray-500">/ {testScoreMetrics.maxMarks || (activeSections.flatMap(s => s.questions).length * 3)}</span>
               </p>
             </div>
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-6 text-center space-y-1 transition-colors">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Correct / Wrong</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Correct / Wrong</p>
               <p className="font-display font-black text-2xl text-black dark:text-white">
                 <span className="text-green-700 dark:text-green-400">{testScoreMetrics.correct}</span>
                 <span className="text-gray-400 dark:text-gray-500 mx-1">/</span>
@@ -2299,11 +2299,11 @@ export default function AspirantViews({
               </p>
             </div>
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-6 text-center space-y-1 transition-colors">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Accuracy %</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Accuracy %</p>
               <p className="font-display font-black text-2xl text-black dark:text-white">{testScoreMetrics.accuracy}%</p>
             </div>
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-6 text-center space-y-1 transition-colors">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">CAT Percentile</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">CAT Percentile</p>
               <p className="font-display font-black text-2xl text-black dark:text-white">{testScoreMetrics.percentile} %ile</p>
             </div>
           </div>
@@ -2323,7 +2323,7 @@ export default function AspirantViews({
                         {sec.score > 0 ? `+${sec.score}` : sec.score} pts
                       </span>
                     </div>
-                    <div className="space-y-1.5 text-[11px]">
+                    <div className="space-y-1.5 text-[0.6875rem]">
                       <div className="flex justify-between items-center">
                         <span className="text-gray-600 dark:text-gray-400">Correct Answers:</span>
                         <span className="font-bold text-green-700 dark:text-green-400">{sec.correct}</span>
@@ -2370,18 +2370,18 @@ export default function AspirantViews({
                   <div key={q.id || `analysis-q-${q.number || q.prompt}`} className={`pt-6 first:pt-0 space-y-3 text-xs ${isSlowest ? 'bg-amber-50 dark:bg-amber-950/30 p-4 border border-amber-300 dark:border-amber-700/60 rounded-xs' : ''}`}>
                     <div className="flex flex-wrap justify-between items-center gap-2 font-mono border-b border-gray-100 dark:border-zinc-800 pb-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold border border-black dark:border-white bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px]">
+                        <span className="font-bold border border-black dark:border-white bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 text-[0.625rem]">
                           Question #{idx + 1} [{q.section || "General"}]
                         </span>
                         {isSlowest && (
-                          <span className="bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-600 text-[10px] px-2 py-0.5 font-bold uppercase flex items-center gap-1">
+                          <span className="bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-600 text-[0.625rem] px-2 py-0.5 font-bold uppercase flex items-center gap-1">
                             🐢 Slowest Question ({timeSpent}s vs avg {testScoreMetrics.overallAvgTime}s)
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-gray-500 dark:text-gray-400 font-bold text-[11px]">Time Spent: {timeSpent}s</span>
-                        <span className={`px-3 py-1 text-[10px] uppercase font-bold border ${
+                        <span className="text-gray-500 dark:text-gray-400 font-bold text-[0.6875rem]">Time Spent: {timeSpent}s</span>
+                        <span className={`px-3 py-1 text-[0.625rem] uppercase font-bold border ${
                           isCorrect 
                             ? 'border-green-600 text-green-800 dark:text-green-300 bg-green-50 dark:bg-green-950/50' 
                             : chosen 
@@ -2397,9 +2397,9 @@ export default function AspirantViews({
                       {/* Passage / Caselet context if attached */}
                       {(q.passage || q.passageTitle) && (
                         <details className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded text-xs space-y-2">
-                          <summary className="font-bold text-blue-900 dark:text-blue-300 cursor-pointer uppercase text-[10px] select-none flex items-center gap-1.5">
+                          <summary className="font-bold text-blue-900 dark:text-blue-300 cursor-pointer uppercase text-[0.625rem] select-none flex items-center gap-1.5">
                             <span>📖 Reference Passage: {q.passageTitle || "Passage Context"}</span>
-                            <span className="text-[9px] text-gray-500 lowercase font-normal">(click to expand/collapse)</span>
+                            <span className="text-[0.5625rem] text-gray-500 lowercase font-normal">(click to expand/collapse)</span>
                           </summary>
                           {q.passage && (
                             <div className="pt-2 text-gray-800 dark:text-zinc-300 font-sans leading-relaxed whitespace-pre-line text-xs border-t border-blue-200 dark:border-blue-900/60">
@@ -2417,22 +2417,22 @@ export default function AspirantViews({
                             alt={`Diagram for Question #${idx + 1}`}
                             className="max-h-64 max-w-full object-contain rounded"
                           />
-                          <span className="text-[10px] text-gray-500 dark:text-zinc-400 font-mono mt-1">Figure / Problem Diagram</span>
+                          <span className="text-[0.625rem] text-gray-500 dark:text-zinc-400 font-mono mt-1">Figure / Problem Diagram</span>
                         </div>
                       )}
 
                       <p className="font-sans font-semibold text-black dark:text-white leading-snug text-sm">{q.prompt}</p>
 
                       {/* Display explicit comparison of Your Answer vs Correct Answer */}
-                      <div className="flex flex-col sm:flex-row gap-3 bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-3 font-mono text-[11px]">
+                      <div className="flex flex-col sm:flex-row gap-3 bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-3 font-mono text-[0.6875rem]">
                         <div className="flex-1">
-                          <span className="text-gray-500 dark:text-gray-400 uppercase text-[10px] block font-bold">Your Submitted Answer:</span>
+                          <span className="text-gray-500 dark:text-gray-400 uppercase text-[0.625rem] block font-bold">Your Submitted Answer:</span>
                           <span className={chosen ? (isCorrect ? "font-bold text-green-700 dark:text-green-400" : "font-bold text-red-600 dark:text-red-400") : "text-gray-400 dark:text-gray-500 italic"}>
                             {chosen ? `Option ${chosen}${chosenOpt ? `: ${chosenOpt.text}` : ''}` : "Not Attempted (Skipped)"}
                           </span>
                         </div>
                         <div className="flex-1">
-                          <span className="text-gray-500 dark:text-gray-400 uppercase text-[10px] block font-bold">Correct Answer:</span>
+                          <span className="text-gray-500 dark:text-gray-400 uppercase text-[0.625rem] block font-bold">Correct Answer:</span>
                           <span className="font-bold text-green-700 dark:text-green-400">
                             Option {q.correctKey}{correctOpt ? `: ${correctOpt.text}` : ''}
                           </span>
@@ -2440,7 +2440,7 @@ export default function AspirantViews({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-[0.6875rem]">
                       {q.options.map(opt => {
                         const isThisCorrect = opt.key === q.correctKey;
                         const isThisChosen = opt.key === chosen;
@@ -2467,8 +2467,8 @@ export default function AspirantViews({
 
                     {q.explanation && (
                       <div className="p-3 bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-sm font-sans space-y-1">
-                        <p className="font-bold text-black dark:text-white text-[10px] uppercase">Solution Explanation:</p>
-                        <p className="text-gray-700 dark:text-gray-300 font-mono text-[11px] leading-snug">{q.explanation}</p>
+                        <p className="font-bold text-black dark:text-white text-[0.625rem] uppercase">Solution Explanation:</p>
+                        <p className="text-gray-700 dark:text-gray-300 font-mono text-[0.6875rem] leading-snug">{q.explanation}</p>
                       </div>
                     )}
                   </div>

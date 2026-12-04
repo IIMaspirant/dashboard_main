@@ -133,14 +133,14 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleConsent('essential')}
-              className="px-3 py-1.5 border border-black dark:border-white/20 text-[10px] font-bold uppercase hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="px-3 py-1.5 border border-black dark:border-white/20 text-[0.625rem] font-bold uppercase hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Essential Only
             </button>
             <button
               type="button"
               onClick={() => handleConsent('accepted')}
-              className="px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black text-[10px] font-bold uppercase hover:opacity-90 cursor-pointer"
+              className="px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black text-[0.625rem] font-bold uppercase hover:opacity-90 cursor-pointer"
             >
               Accept Analytics
             </button>

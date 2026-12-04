@@ -31,7 +31,7 @@ export default function CheckoutPage() {
   // Require user to sign in BEFORE taking enrollment/payment details
   if (!isUserAuthenticated) {
     return (
-      <div className="p-6 md:p-12 max-w-[650px] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
+      <div className="p-6 md:p-12 max-w-[40.625rem] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
         <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 space-y-6 shadow-sm transition-colors">
           <div className="w-14 h-14 bg-black dark:bg-white text-white dark:text-black mx-auto flex items-center justify-center rounded-full">
             <span className="material-symbols-outlined text-3xl">lock</span>
@@ -79,7 +79,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="p-6 md:p-12 max-w-[1000px] mx-auto w-full space-y-8 animate-fadeIn">
+    <div className="p-6 md:p-12 max-w-[62.5rem] mx-auto w-full space-y-8 animate-fadeIn">
       <div>
         <h1 className="font-display text-2xl md:text-3xl font-black text-black dark:text-white uppercase tracking-tight">Order Summary</h1>
         <p className="text-xs text-gray-500 dark:text-gray-400 font-mono uppercase tracking-wider">Configure Student Profile & Review Pricing</p>
@@ -94,7 +94,7 @@ export default function CheckoutPage() {
 
           <div className="space-y-4 text-xs font-bold uppercase">
             <div className="space-y-1">
-              <label htmlFor="chk-name" className="block text-[10px] text-gray-500 dark:text-gray-400 tracking-wider">Full Name</label>
+              <label htmlFor="chk-name" className="block text-[0.625rem] text-gray-500 dark:text-gray-400 tracking-wider">Full Name</label>
               <input
                 id="chk-name"
                 type="text"
@@ -108,7 +108,7 @@ export default function CheckoutPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label htmlFor="chk-email" className="block text-[10px] text-gray-500 dark:text-gray-400 tracking-wider">Email Address</label>
+                <label htmlFor="chk-email" className="block text-[0.625rem] text-gray-500 dark:text-gray-400 tracking-wider">Email Address</label>
                 <input
                   id="chk-email"
                   type="email"
@@ -121,7 +121,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="chk-phone" className="block text-[10px] text-gray-500 dark:text-gray-400 tracking-wider">Mobile Number</label>
+                <label htmlFor="chk-phone" className="block text-[0.625rem] text-gray-500 dark:text-gray-400 tracking-wider">Mobile Number</label>
                 <input
                   id="chk-phone"
                   type="tel"
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="chk-cohort" className="block text-[10px] text-gray-500 dark:text-gray-400 tracking-wider">Target Examination Cohort</label>
+              <label htmlFor="chk-cohort" className="block text-[0.625rem] text-gray-500 dark:text-gray-400 tracking-wider">Target Examination Cohort</label>
               <select
                 id="chk-cohort"
                 value={cohort}
@@ -155,7 +155,7 @@ export default function CheckoutPage() {
           </h3>
 
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-3 text-center text-[10px] font-bold uppercase font-mono">
+            <div className="grid grid-cols-3 gap-3 text-center text-[0.625rem] font-bold uppercase font-mono">
               <button 
                 type="button"
                 onClick={() => setPaymentMethod("UPI")}
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
               </button>
             </div>
 
-            <div className="bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-4 text-[11px] text-gray-600 dark:text-gray-400 font-mono leading-relaxed">
+            <div className="bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-4 text-[0.6875rem] text-gray-600 dark:text-gray-400 font-mono leading-relaxed">
               Online payment gateway integration is currently disabled. Course and mock test access is granted manually by administration once payment is verified via support@iimaspirant.in.
             </div>
           </div>
@@ -206,13 +206,13 @@ export default function CheckoutPage() {
                 className="w-16 h-16 object-cover border border-gray-200 dark:border-zinc-700"
               />
               <div className="space-y-1">
-                <span className="text-[9px] font-bold border border-black dark:border-white/30 px-1.5 py-0.2 uppercase font-mono bg-surface-low dark:bg-zinc-900 text-black dark:text-white">
+                <span className="text-[0.5625rem] font-bold border border-black dark:border-white/30 px-1.5 py-0.2 uppercase font-mono bg-surface-low dark:bg-zinc-900 text-black dark:text-white">
                   {selectedCourse.category}
                 </span>
                 <h4 className="font-display font-bold text-xs uppercase leading-tight text-black dark:text-white line-clamp-2">
                   {selectedCourse.title}
                 </h4>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">By {selectedCourse.instructor}</p>
+                <p className="text-[0.625rem] text-gray-500 dark:text-gray-400 font-mono">By {selectedCourse.instructor}</p>
               </div>
             </div>
 
@@ -229,7 +229,7 @@ export default function CheckoutPage() {
                 <span>LAUNCH COHORT FEE WAIVER:</span>
                 <span>-₹999.00</span>
               </div>
-              <div className="flex justify-between text-gray-400 text-[10px]">
+              <div className="flex justify-between text-gray-400 text-[0.625rem]">
                 <span>ESTIMATED TAX (GST 18%):</span>
                 <span>INCLUDED</span>
               </div>
@@ -242,8 +242,8 @@ export default function CheckoutPage() {
 
           <div className="border border-black dark:border-white/20 border-dashed bg-white dark:bg-[#181818] p-6 space-y-2 text-center text-xs font-mono text-gray-500 dark:text-gray-400 transition-colors">
             <span className="material-symbols-outlined text-xl block text-black dark:text-white">verified_user</span>
-            <p className="uppercase font-bold text-black dark:text-white text-[10px]">Manual Enrollment Verification</p>
-            <p className="text-[10px] leading-relaxed">Curriculum &amp; mock access is provisioned in Firebase after fee confirmation with support@iimaspirant.in.</p>
+            <p className="uppercase font-bold text-black dark:text-white text-[0.625rem]">Manual Enrollment Verification</p>
+            <p className="text-[0.625rem] leading-relaxed">Curriculum &amp; mock access is provisioned in Firebase after fee confirmation with support@iimaspirant.in.</p>
           </div>
         </div>
       </div>

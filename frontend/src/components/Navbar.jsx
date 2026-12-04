@@ -35,12 +35,12 @@ export function AdminToggleBtn({ isAdminMode, mobile = false, onToggle }) {
         }
         if (onToggle) onToggle();
       }}
-      className={`border border-black dark:border-white/30 bg-[#fcfcfc] dark:bg-zinc-900 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black px-3.5 py-1.5 md:px-4 md:py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors duration-350 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
+      className={`border border-black dark:border-white/30 bg-[#fcfcfc] dark:bg-zinc-900 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black px-3.5 py-1.5 md:px-4 md:py-2 text-[0.625rem] md:text-xs font-bold uppercase tracking-widest transition-colors duration-350 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
         mobile ? 'w-full py-3 text-xs' : ''
       }`}
       title="Toggle admin operations & catalog"
     >
-      <span className="material-symbols-outlined text-[16px]">
+      <span className="material-symbols-outlined text-[1rem]">
         {isAdminMode ? "account_circle" : "admin_panel_settings"}
       </span>
       <span>{isAdminMode ? "Aspirant Mode" : "Admin Mode"}</span>
@@ -91,12 +91,12 @@ export default function Navbar({ isAdminMode, onOpenCalculator }) {
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
-            className="border border-black dark:border-white/30 bg-[#fcfcfc] dark:bg-zinc-900 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black p-2 md:px-3.5 md:py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+            className="border border-black dark:border-white/30 bg-[#fcfcfc] dark:bg-zinc-900 text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black p-2 md:px-3.5 md:py-2 text-[0.625rem] md:text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
           >
-            <span className="material-symbols-outlined text-[18px]">
+            <span className="material-symbols-outlined text-[1.125rem]">
               {theme === 'light' ? 'dark_mode' : 'light_mode'}
             </span>
-            <span className="hidden sm:inline font-mono uppercase text-[11px]">
+            <span className="hidden sm:inline font-mono uppercase text-[0.6875rem]">
               {theme === 'light' ? 'Dark' : 'Light'}
             </span>
           </button>
@@ -117,7 +117,7 @@ export default function Navbar({ isAdminMode, onOpenCalculator }) {
                   handleLocalSignOut();
                   navigate('/auth/sign-in');
                 }}
-                className="border border-red-600 bg-transparent text-red-600 hover:bg-red-600 hover:text-white dark:border-red-500 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white px-3 py-1.5 md:px-4 md:py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer active:scale-95"
+                className="border border-red-600 bg-transparent text-red-600 hover:bg-red-600 hover:text-white dark:border-red-500 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white px-3 py-1.5 md:px-4 md:py-2 text-[0.625rem] md:text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer active:scale-95"
               >
                 Sign Out
               </button>
@@ -153,9 +153,9 @@ export default function Navbar({ isAdminMode, onOpenCalculator }) {
         <div className="sm:hidden border-t border-black dark:border-white/20 bg-white dark:bg-[#121212] px-6 py-6 space-y-4 animate-fadeIn shadow-2xl">
           {/* Mobile Action Controls & Auth */}
           <div className="space-y-3 font-mono">
-            <div className="flex items-center justify-between pb-1 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-1 text-[0.6875rem] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               <span>Admin Operations</span>
-              <span className="bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2 text-[9px] uppercase font-bold">Staff Mode</span>
+              <span className="bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2 text-[0.5625rem] uppercase font-bold">Staff Mode</span>
             </div>
             <AdminToggleBtn isAdminMode={isAdminMode} mobile={true} onToggle={() => setMobileMenuOpen(false)} />
 

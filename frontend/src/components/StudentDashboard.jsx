@@ -264,7 +264,7 @@ export default function StudentDashboard({
       {/* ============================================================ */}
       {/* MOBILE / TABLET COMPACT PROFILE & STICKY TAB STRIP (< lg)    */}
       {/* ============================================================ */}
-      <div className="block lg:hidden max-w-[1400px] mx-auto mb-4 space-y-3">
+      <div className="block lg:hidden max-w-[87.5rem] mx-auto mb-4 space-y-3">
         {/* Compact Aspirant Profile Banner */}
         <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-3.5 sm:p-4 rounded-xs transition-colors">
           <div className="flex items-center justify-between gap-3">
@@ -278,12 +278,12 @@ export default function StudentDashboard({
                     {userName}
                   </h3>
                   {isUserAdmin && (
-                    <span className="text-[8px] sm:text-[9px] font-bold font-mono border px-1.5 py-0.2 uppercase tracking-wider bg-black dark:bg-white text-white dark:text-black border-black dark:border-white">
+                    <span className="text-[0.5rem] sm:text-[0.5625rem] font-bold font-mono border px-1.5 py-0.2 uppercase tracking-wider bg-black dark:bg-white text-white dark:text-black border-black dark:border-white">
                       Administrator
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-mono truncate">{userEmail}</p>
+                <p className="text-[0.625rem] sm:text-xs text-gray-500 dark:text-gray-400 font-mono truncate">{userEmail}</p>
               </div>
             </div>
 
@@ -297,7 +297,7 @@ export default function StudentDashboard({
               }}
               title="Sign Out Session"
               aria-label="Sign Out Session"
-              className="border border-red-500 dark:border-red-600 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 p-2 sm:px-3 sm:py-1.5 text-[10px] font-bold uppercase tracking-wider font-mono flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
+              className="border border-red-500 dark:border-red-600 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 p-2 sm:px-3 sm:py-1.5 text-[0.625rem] font-bold uppercase tracking-wider font-mono flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
             >
               <span className="material-symbols-outlined text-sm">logout</span>
               <span className="hidden sm:inline">Sign Out</span>
@@ -307,14 +307,14 @@ export default function StudentDashboard({
           {/* Quick Stats 2-Pill Strip */}
           <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-zinc-800 text-center font-mono text-xs">
             <div className="bg-surface-low dark:bg-zinc-900 border border-black/10 dark:border-white/10 p-1.5 sm:p-2 rounded-xs">
-              <span className="text-[9px] text-gray-400 uppercase block font-bold truncate">Day Counter</span>
-              <span className="font-bold text-black dark:text-white text-[11px] sm:text-xs truncate block">
+              <span className="text-[0.5625rem] text-gray-400 uppercase block font-bold truncate">Day Counter</span>
+              <span className="font-bold text-black dark:text-white text-[0.6875rem] sm:text-xs truncate block">
                 {countdown.days}d : {countdown.hours}h
               </span>
             </div>
             <div className="bg-surface-low dark:bg-zinc-900 border border-black/10 dark:border-white/10 p-1.5 sm:p-2 rounded-xs">
-              <span className="text-[9px] text-gray-400 uppercase block font-bold truncate">Mocks Taken</span>
-              <span className="font-bold text-black dark:text-white text-[11px] sm:text-xs truncate block">
+              <span className="text-[0.5625rem] text-gray-400 uppercase block font-bold truncate">Mocks Taken</span>
+              <span className="font-bold text-black dark:text-white text-[0.6875rem] sm:text-xs truncate block">
                 {testAttempts.length}
               </span>
             </div>
@@ -336,12 +336,12 @@ export default function StudentDashboard({
                       : 'bg-white dark:bg-[#181818] text-black dark:text-gray-200 border-black dark:border-white/20 hover:bg-gray-100 dark:hover:bg-zinc-800'
                   }`}
                 >
-                  <span className={`material-symbols-outlined text-[16px] ${isActive ? 'text-white dark:text-black' : 'text-gray-600 dark:text-gray-400'}`}>
+                  <span className={`material-symbols-outlined text-[1rem] ${isActive ? 'text-white dark:text-black' : 'text-gray-600 dark:text-gray-400'}`}>
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className={`text-[8px] px-1 py-0.2 border uppercase tracking-widest rounded-xs ${
+                    <span className={`text-[0.5rem] px-1 py-0.2 border uppercase tracking-widest rounded-xs ${
                       isActive 
                         ? 'border-white dark:border-black bg-white dark:bg-black text-black dark:text-white' 
                         : 'border-black/30 dark:border-white/30 bg-surface-low dark:bg-zinc-800 text-gray-600 dark:text-gray-300'
@@ -357,7 +357,7 @@ export default function StudentDashboard({
       </div>
 
       {/* Main Dashboard Layout Grid */}
-      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="max-w-[87.5rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* ============================================================ */}
         {/* SIDE PANEL NAVIGATION BAR (3 Cols) - DESKTOP ONLY           */}
@@ -371,11 +371,11 @@ export default function StudentDashboard({
               </div>
               <div className="text-right">
                 {isUserAdmin && (
-                  <span className="text-[9px] font-bold font-mono border px-2 py-0.5 uppercase tracking-wider block bg-black dark:bg-white text-white dark:text-black border-black dark:border-white mb-1">
+                  <span className="text-[0.5625rem] font-bold font-mono border px-2 py-0.5 uppercase tracking-wider block bg-black dark:bg-white text-white dark:text-black border-black dark:border-white mb-1">
                     Administrator
                   </span>
                 )}
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 font-mono block">
+                <span className="text-[0.625rem] text-gray-400 dark:text-gray-500 font-mono block">
                   {studentRecord?.targetExam ? studentRecord.targetExam.replace(/2024/g, '2026') : 'CAT 2026'}
                 </span>
               </div>
@@ -388,10 +388,10 @@ export default function StudentDashboard({
               <p className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate">{userEmail}</p>
             </div>
 
-            <div className="border-t border-gray-200 dark:border-zinc-800 pt-3 space-y-2 text-[11px] font-mono">
+            <div className="border-t border-gray-200 dark:border-zinc-800 pt-3 space-y-2 text-[0.6875rem] font-mono">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-400 dark:text-zinc-400 uppercase flex items-center gap-1.5 shrink-0">
-                  <span className="material-symbols-outlined text-[15px] text-yellow-500 shrink-0">timer</span>
+                  <span className="material-symbols-outlined text-[0.9375rem] text-yellow-500 shrink-0">timer</span>
                   <span>Day Counter:</span>
                 </span>
                 <span className="font-bold text-black dark:text-white whitespace-nowrap text-right font-mono">
@@ -400,7 +400,7 @@ export default function StudentDashboard({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-400 dark:text-zinc-400 uppercase flex items-center gap-1.5 shrink-0">
-                  <span className="material-symbols-outlined text-[15px] text-gray-400 dark:text-zinc-500 shrink-0">assignment</span>
+                  <span className="material-symbols-outlined text-[0.9375rem] text-gray-400 dark:text-zinc-500 shrink-0">assignment</span>
                   <span>Mocks Taken:</span>
                 </span>
                 <span className="font-bold text-black dark:text-white whitespace-nowrap text-right font-mono">
@@ -425,13 +425,13 @@ export default function StudentDashboard({
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`material-symbols-outlined text-[18px] ${isActive ? 'text-white dark:text-black' : 'text-gray-700 dark:text-gray-300'}`}>
+                    <span className={`material-symbols-outlined text-[1.125rem] ${isActive ? 'text-white dark:text-black' : 'text-gray-700 dark:text-gray-300'}`}>
                       {tab.icon}
                     </span>
                     <span className="uppercase tracking-wider">{tab.label}</span>
                   </div>
                   {tab.badge && (
-                    <span className={`text-[9px] px-1.5 py-0.5 border font-bold uppercase tracking-widest rounded-xs ${
+                    <span className={`text-[0.5625rem] px-1.5 py-0.5 border font-bold uppercase tracking-widest rounded-xs ${
                       isActive 
                         ? 'border-white dark:border-black bg-white dark:bg-black text-black dark:text-white' 
                         : 'border-black dark:border-white/30 bg-surface-low dark:bg-zinc-800 text-black dark:text-gray-200'
@@ -478,20 +478,20 @@ export default function StudentDashboard({
                     <span className="material-symbols-outlined text-xl">analytics</span>
                     <span>Diagnostic Summary</span>
                   </h2>
-                  <span className="text-[10px] font-mono uppercase text-gray-500 dark:text-gray-400 font-bold">
+                  <span className="text-[0.625rem] font-mono uppercase text-gray-500 dark:text-gray-400 font-bold">
                     Computed from live test attempts
                   </span>
                 </div>
 
                 <div className={`grid ${isUserAdmin ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'} gap-2 sm:gap-4 text-center font-mono`}>
                   <div className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 p-2 sm:p-4 rounded-xs">
-                    <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">Peak Percentile</p>
+                    <p className="text-[0.5625rem] sm:text-[0.625rem] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">Peak Percentile</p>
                     <p className="font-display font-black text-sm sm:text-2xl mt-1 text-black dark:text-white truncate">
                       {latestPercentile > 0 ? `${latestPercentile}%ile` : '--'}
                     </p>
                   </div>
                   <div className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 p-2 sm:p-4 rounded-xs">
-                    <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">Avg Accuracy</p>
+                    <p className="text-[0.5625rem] sm:text-[0.625rem] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">Avg Accuracy</p>
                     <p className="font-display font-black text-sm sm:text-2xl mt-1 text-black dark:text-white truncate">
                       {averageAccuracy > 0 ? `${averageAccuracy}%` : '--'}
                     </p>
@@ -501,10 +501,10 @@ export default function StudentDashboard({
                   {isUserAdmin && (
                     <div className="border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 p-2 sm:p-4 rounded-xs col-span-2 sm:col-span-1">
                       <div className="flex items-center justify-between gap-1">
-                        <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">
+                        <p className="text-[0.5625rem] sm:text-[0.625rem] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wider truncate">
                           Cohort Telemetry
                         </p>
-                        <span className="text-[8px] font-bold uppercase tracking-wider bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2 rounded-xs">
+                        <span className="text-[0.5rem] font-bold uppercase tracking-wider bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2 rounded-xs">
                           Admin
                         </span>
                       </div>
@@ -548,10 +548,10 @@ export default function StudentDashboard({
                       return (
                         <div key={courseObj?.id || `mycourse-${courseObj.title}`} className="border border-black dark:border-white/20 bg-[#fafafa] dark:bg-zinc-900 p-4 sm:p-5 space-y-3 rounded-xs">
                           <div className="flex justify-between items-center gap-2">
-                            <span className="text-[9px] font-bold text-gray-500 dark:text-gray-400 uppercase font-mono tracking-widest truncate">
+                            <span className="text-[0.5625rem] font-bold text-gray-500 dark:text-gray-400 uppercase font-mono tracking-widest truncate">
                               {category}
                             </span>
-                            <span className="text-[9px] font-mono font-bold border border-green-600 dark:border-green-500 bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-xs shrink-0">
+                            <span className="text-[0.5625rem] font-mono font-bold border border-green-600 dark:border-green-500 bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300 px-2 py-0.5 rounded-xs shrink-0">
                               ✓ GRANTED ACCESS
                             </span>
                           </div>
@@ -578,7 +578,7 @@ export default function StudentDashboard({
                       <p className="font-bold text-sm text-black dark:text-white uppercase tracking-wider">
                         You haven't subscribed to any course
                       </p>
-                      <p className="text-[11px] max-w-md mx-auto">
+                      <p className="text-[0.6875rem] max-w-md mx-auto">
                         Curriculum packages are assigned manually by the admin team. Once granted, your assigned courses will appear here.
                       </p>
                     </div>
@@ -615,19 +615,19 @@ export default function StudentDashboard({
                       >
                         <div>
                           <p className="font-bold text-black dark:text-white uppercase tracking-tight">{attempt.testTitle}</p>
-                          <p className="text-[10px] text-gray-500 dark:text-gray-400">{attempt.date}</p>
+                          <p className="text-[0.625rem] text-gray-500 dark:text-gray-400">{attempt.date}</p>
                         </div>
                         <div className="grid grid-cols-3 sm:flex gap-2 sm:gap-3 items-center w-full md:w-auto text-center font-mono">
                           <div className="border border-gray-300 dark:border-zinc-700 px-2 py-1 bg-surface-low dark:bg-zinc-900 rounded-xs">
-                            <span className="text-[9px] text-gray-400 block uppercase">Score</span>
+                            <span className="text-[0.5625rem] text-gray-400 block uppercase">Score</span>
                             <span className="font-bold text-black dark:text-white text-xs">{attempt.score}/{attempt.maxScore || 198}</span>
                           </div>
                           <div className="border border-gray-300 dark:border-zinc-700 px-2 py-1 bg-surface-low dark:bg-zinc-900 rounded-xs">
-                            <span className="text-[9px] text-gray-400 block uppercase">Accuracy</span>
+                            <span className="text-[0.5625rem] text-gray-400 block uppercase">Accuracy</span>
                             <span className="font-bold text-black dark:text-white text-xs">{attempt.accuracy}%</span>
                           </div>
                           <div className="border border-black dark:border-white/30 px-2 py-1 bg-black dark:bg-white text-white dark:text-black rounded-xs">
-                            <span className="text-[9px] text-gray-300 dark:text-gray-600 block uppercase">Percentile</span>
+                            <span className="text-[0.5625rem] text-gray-300 dark:text-gray-600 block uppercase">Percentile</span>
                             <span className="font-bold text-yellow-300 dark:text-yellow-700 text-xs">{attempt.percentile}%ile</span>
                           </div>
                         </div>
@@ -654,7 +654,7 @@ export default function StudentDashboard({
                     <h3 className="font-display font-black text-sm uppercase tracking-tight text-black dark:text-white">
                       Account Settings &amp; Data Deletion
                     </h3>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-[0.6875rem] text-gray-500 dark:text-gray-400 mt-0.5">
                       Permanently delete your student profile and Firebase authentication credentials.
                     </p>
                   </div>
@@ -665,7 +665,7 @@ export default function StudentDashboard({
                         setShowDeleteConfirm(true);
                         setDeleteError('');
                       }}
-                      className="px-4 py-2 border border-red-600 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-wider hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                      className="px-4 py-2 border border-red-600 text-red-600 dark:text-red-400 text-[0.625rem] font-bold uppercase tracking-wider hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
                     >
                       Delete Account
                     </button>
@@ -696,17 +696,17 @@ export default function StudentDashboard({
                     }}
                     className="border-t border-red-200 dark:border-red-900/50 pt-4 space-y-3 text-xs"
                   >
-                    <p className="text-[11px] text-red-700 dark:text-red-300 font-bold">
+                    <p className="text-[0.6875rem] text-red-700 dark:text-red-300 font-bold">
                       This action is permanent and removes your profile and active access immediately.
                     </p>
                     {deleteError && (
-                      <div className="p-2.5 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-[11px]">
+                      <div className="p-2.5 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-[0.6875rem]">
                         {deleteError}
                       </div>
                     )}
                     {(auth.currentUser?.providerData || []).some(p => p.providerId === 'password') && (
                       <div>
-                        <label htmlFor="delete-account-pw" className="block text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400 mb-1">
+                        <label htmlFor="delete-account-pw" className="block text-[0.625rem] uppercase font-bold text-gray-500 dark:text-gray-400 mb-1">
                           Confirm Current Password
                         </label>
                         <input
@@ -725,7 +725,7 @@ export default function StudentDashboard({
                       <button
                         type="submit"
                         disabled={deleteLoading}
-                        className="px-4 py-2 bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 bg-red-600 text-white text-[0.625rem] font-bold uppercase tracking-wider hover:bg-red-700 cursor-pointer disabled:opacity-50"
                       >
                         {deleteLoading ? 'Deleting Account…' : 'Confirm Permanent Deletion'}
                       </button>
@@ -737,7 +737,7 @@ export default function StudentDashboard({
                           setDeletePassword('');
                           setDeleteError('');
                         }}
-                        className="px-4 py-2 border border-black dark:border-white/20 text-[10px] font-bold uppercase hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+                        className="px-4 py-2 border border-black dark:border-white/20 text-[0.625rem] font-bold uppercase hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -827,14 +827,14 @@ export default function StudentDashboard({
 
                     {(categoryFilter !== 'All' || courseSearch) && (
                       <div className="flex items-center gap-2 pt-1">
-                        <span className="text-[10px] font-mono uppercase text-gray-400">Active Filters:</span>
+                        <span className="text-[0.625rem] font-mono uppercase text-gray-400">Active Filters:</span>
                         <button
                           type="button"
                           onClick={() => {
                             setCategoryFilter('All');
                             setCourseSearch('');
                           }}
-                          className="text-[10px] font-mono text-black dark:text-white underline uppercase cursor-pointer"
+                          className="text-[0.625rem] font-mono text-black dark:text-white underline uppercase cursor-pointer"
                         >
                           Clear all
                         </button>
@@ -870,18 +870,18 @@ export default function StudentDashboard({
                               className="w-full h-full object-cover grayscale transition-transform duration-300 group-hover:scale-105"
                             />
                             {course.tag && (
-                              <div className="absolute top-2.5 left-2.5 bg-black text-white px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase">
+                              <div className="absolute top-2.5 left-2.5 bg-black text-white px-2 py-0.5 text-[0.5625rem] font-bold tracking-widest uppercase">
                                 {course.tag}
                               </div>
                             )}
-                            <div className="absolute top-2.5 right-2.5 bg-green-600 text-white px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase flex items-center gap-1">
+                            <div className="absolute top-2.5 right-2.5 bg-green-600 text-white px-2 py-0.5 text-[0.5625rem] font-bold tracking-widest uppercase flex items-center gap-1">
                               <span className="material-symbols-outlined text-xs">check</span> Subscribed
                             </div>
                           </div>
 
                           <div className="p-3.5 sm:p-4 flex flex-col flex-grow justify-between space-y-3">
                             <div>
-                              <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                              <div className="flex justify-between items-center text-[0.625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <span>{course.category}</span>
                                 <div className="flex items-center gap-0.5">
                                   <span className="material-symbols-outlined text-black dark:text-yellow-400 text-xs" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
@@ -894,13 +894,13 @@ export default function StudentDashboard({
                             </div>
 
                             <div className="space-y-3 pt-1">
-                              <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400 font-mono border-t border-gray-100 dark:border-zinc-800 pt-2.5">
+                              <div className="flex items-center gap-3 text-[0.625rem] text-gray-500 dark:text-gray-400 font-mono border-t border-gray-100 dark:border-zinc-800 pt-2.5">
                                 <div className="flex items-center gap-1">
-                                  <span className="material-symbols-outlined text-[13px]">schedule</span>
+                                  <span className="material-symbols-outlined text-[0.8125rem]">schedule</span>
                                   <span>{course.duration || 'Self-Paced'}</span>
                                 </div>
                                 <div className="flex items-center gap-1">
-                                  <span className="material-symbols-outlined text-[13px]">menu_book</span>
+                                  <span className="material-symbols-outlined text-[0.8125rem]">menu_book</span>
                                   <span>{course.modules || `${(course.sections || []).length} Modules`}</span>
                                 </div>
                               </div>
@@ -1015,7 +1015,7 @@ export default function StudentDashboard({
                           <div>
                             <div className="flex justify-between items-start mb-3">
                               <span className="material-symbols-outlined text-2xl sm:text-3xl text-black dark:text-white">assignment_turned_in</span>
-                              <span className="text-[9px] font-bold border border-black dark:border-white/30 px-2 py-0.5 uppercase font-mono text-black dark:text-white rounded-xs">
+                              <span className="text-[0.5625rem] font-bold border border-black dark:border-white/30 px-2 py-0.5 uppercase font-mono text-black dark:text-white rounded-xs">
                                 {mock.tag}
                               </span>
                             </div>
@@ -1037,7 +1037,7 @@ export default function StudentDashboard({
                           <div className="border-t border-gray-100 dark:border-zinc-800 pt-3 space-y-2">
                             {attempt ? (
                               <>
-                                <div className="flex justify-between items-center text-[10px] font-mono font-bold">
+                                <div className="flex justify-between items-center text-[0.625rem] font-mono font-bold">
                                   <span className="text-green-700 dark:text-green-400 flex items-center gap-1">
                                     <span className="material-symbols-outlined text-xs">check_circle</span> Completed
                                   </span>
@@ -1049,14 +1049,14 @@ export default function StudentDashboard({
                                   <button
                                     type="button"
                                     onClick={() => setView('analysis', mock)}
-                                    className="border border-black dark:border-white/30 bg-white dark:bg-zinc-900 text-black dark:text-white py-2 font-bold uppercase tracking-wider text-[10px] hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors font-mono cursor-pointer active:scale-95 text-center rounded-xs"
+                                    className="border border-black dark:border-white/30 bg-white dark:bg-zinc-900 text-black dark:text-white py-2 font-bold uppercase tracking-wider text-[0.625rem] hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors font-mono cursor-pointer active:scale-95 text-center rounded-xs"
                                   >
                                     Analysis
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setView('pre-test', mock)}
-                                    className="bg-black dark:bg-white text-white dark:text-black py-2 font-bold uppercase tracking-wider text-[10px] hover:opacity-90 transition-opacity font-mono cursor-pointer active:scale-95 text-center rounded-xs"
+                                    className="bg-black dark:bg-white text-white dark:text-black py-2 font-bold uppercase tracking-wider text-[0.625rem] hover:opacity-90 transition-opacity font-mono cursor-pointer active:scale-95 text-center rounded-xs"
                                   >
                                     Retake
                                   </button>
@@ -1100,7 +1100,7 @@ export default function StudentDashboard({
                   </div>
 
                   {/* Filter Pills */}
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 font-mono text-[11px]">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2 font-mono text-[0.6875rem]">
                     {[
                       { id: 'all', label: 'All Dates' },
                       { id: 'alumni', label: 'Alumni AMAs' },
@@ -1142,7 +1142,7 @@ export default function StudentDashboard({
                           <div className="flex items-start gap-3 sm:gap-4">
                             {/* Date Badge */}
                             <div className="border border-black dark:border-white/30 bg-black dark:bg-white text-white dark:text-black p-2.5 sm:p-3 text-center shrink-0 w-16 sm:w-20 rounded-xs">
-                              <span className="text-[9px] sm:text-[10px] uppercase font-mono block text-gray-300 dark:text-gray-600">
+                              <span className="text-[0.5625rem] sm:text-[0.625rem] uppercase font-mono block text-gray-300 dark:text-gray-600">
                                 {isNaN(eventDate.getTime()) ? 'DATE' : eventDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}
                               </span>
                               <span className="font-display font-black text-xl sm:text-2xl leading-none">
@@ -1152,7 +1152,7 @@ export default function StudentDashboard({
 
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[9px] font-bold uppercase font-mono px-2 py-0.5 border border-black dark:border-white/30 bg-surface-low dark:bg-zinc-800 text-black dark:text-white rounded-xs">
+                                <span className="text-[0.5625rem] font-bold uppercase font-mono px-2 py-0.5 border border-black dark:border-white/30 bg-surface-low dark:bg-zinc-800 text-black dark:text-white rounded-xs">
                                   {evt.category || evt.type}
                                 </span>
                                 <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
@@ -1205,7 +1205,7 @@ export default function StudentDashboard({
                               href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(evt.title)}&dates=${evt.date.replace(/-/g, '')}T133000Z/${evt.date.replace(/-/g, '')}T150000Z&details=${encodeURIComponent(evt.description || '')}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex-1 sm:flex-initial px-3 py-1.5 text-[10px] font-bold uppercase font-mono border border-gray-300 dark:border-zinc-700 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-black dark:hover:border-white text-center transition-colors rounded-xs"
+                              className="flex-1 sm:flex-initial px-3 py-1.5 text-[0.625rem] font-bold uppercase font-mono border border-gray-300 dark:border-zinc-700 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-black dark:hover:border-white text-center transition-colors rounded-xs"
                             >
                               + Add to GCal
                             </a>
@@ -1228,7 +1228,7 @@ export default function StudentDashboard({
               <div className="border border-black dark:border-white/20 bg-black dark:bg-[#181818] text-white p-5 sm:p-8 space-y-3 transition-colors rounded-xs">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-yellow-400 text-lg sm:text-xl">workspace_premium</span>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-yellow-400 font-bold">
+                  <span className="text-[0.625rem] font-mono uppercase tracking-widest text-yellow-400 font-bold">
                     Direct IIM Mentorship Portal
                   </span>
                 </div>
@@ -1263,16 +1263,16 @@ export default function StudentDashboard({
                               <h4 className="font-display font-black text-sm sm:text-base uppercase leading-tight text-black dark:text-white truncate">
                                 {session.speaker?.name}
                               </h4>
-                              <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400 truncate">{session.speaker?.role}</p>
+                              <p className="text-[0.6875rem] font-mono text-gray-500 dark:text-gray-400 truncate">{session.speaker?.role}</p>
                             </div>
                           </div>
-                          <span className="text-[9px] font-bold font-mono border border-black dark:border-white/30 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-400 px-2 py-0.5 uppercase tracking-wider shrink-0 rounded-xs">
+                          <span className="text-[0.5625rem] font-bold font-mono border border-black dark:border-white/30 bg-yellow-100 dark:bg-yellow-950/50 text-black dark:text-yellow-400 px-2 py-0.5 uppercase tracking-wider shrink-0 rounded-xs">
                             {session.speaker?.school}
                           </span>
                         </div>
 
                         {/* Verified Percentile & Batch Badges */}
-                        <div className="flex flex-wrap gap-1.5 sm:gap-2 font-mono text-[10px]">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2 font-mono text-[0.625rem]">
                           <span className="bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 font-bold rounded-xs">
                             {session.speaker?.catScore || '99+ %ile'}
                           </span>
@@ -1345,11 +1345,11 @@ export default function StudentDashboard({
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-xs">
                   <div className="border border-black dark:border-white/20 p-4 bg-surface-low dark:bg-zinc-900 space-y-2 rounded-xs">
-                    <span className="text-[9px] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
+                    <span className="text-[0.5625rem] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
                     <h4 className="font-display font-bold uppercase text-black dark:text-white text-xs leading-snug">
                       IIM-A Quant Sprint: Solving 14 Questions in 40 Minutes
                     </h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Mentor: Arjun Sethi (IIM Ahmedabad PGP 2021)</p>
+                    <p className="text-[0.625rem] text-gray-500 dark:text-gray-400">Mentor: Arjun Sethi (IIM Ahmedabad PGP 2021)</p>
                     <button 
                       onClick={() => alert('Launching masterclass archive playback...')}
                       className="text-xs font-bold uppercase underline hover:text-gray-600 dark:hover:text-gray-300 text-black dark:text-white block pt-1 cursor-pointer"
@@ -1359,11 +1359,11 @@ export default function StudentDashboard({
                   </div>
 
                   <div className="border border-black dark:border-white/20 p-4 bg-surface-low dark:bg-zinc-900 space-y-2 rounded-xs">
-                    <span className="text-[9px] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
+                    <span className="text-[0.5625rem] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
                     <h4 className="font-display font-bold uppercase text-black dark:text-white text-xs leading-snug">
                       IIM-B RC Decoded: Philosophy, Art & Psychology Passages
                     </h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Mentor: Meera Nair (IIM Bangalore PGP 2022)</p>
+                    <p className="text-[0.625rem] text-gray-500 dark:text-gray-400">Mentor: Meera Nair (IIM Bangalore PGP 2022)</p>
                     <button 
                       onClick={() => alert('Launching masterclass archive playback...')}
                       className="text-xs font-bold uppercase underline hover:text-gray-600 dark:hover:text-gray-300 text-black dark:text-white block pt-1 cursor-pointer"
@@ -1373,11 +1373,11 @@ export default function StudentDashboard({
                   </div>
 
                   <div className="border border-black dark:border-white/20 p-4 bg-surface-low dark:bg-zinc-900 space-y-2 rounded-xs">
-                    <span className="text-[9px] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
+                    <span className="text-[0.5625rem] font-bold uppercase bg-black dark:bg-white text-white dark:text-black px-2 py-0.5 rounded-xs">Recording</span>
                     <h4 className="font-display font-bold uppercase text-black dark:text-white text-xs leading-snug">
                       IIM-C LRDI Strategy: Selection vs Execution Breakdown
                     </h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Mentor: Varun Rao (IIM Calcutta PGP 2020)</p>
+                    <p className="text-[0.625rem] text-gray-500 dark:text-gray-400">Mentor: Varun Rao (IIM Calcutta PGP 2020)</p>
                     <button 
                       onClick={() => alert('Launching masterclass archive playback...')}
                       className="text-xs font-bold uppercase underline hover:text-gray-600 dark:hover:text-gray-300 text-black dark:text-white block pt-1 cursor-pointer"
@@ -1410,13 +1410,13 @@ export default function StudentDashboard({
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs">
                     <span className="font-bold text-black dark:text-white">{leaderboard[1]?.percentage || 0}% Cumulative</span>
-                    <span className={`px-1.5 py-0.2 border text-[10px] font-bold rounded-xs ${
+                    <span className={`px-1.5 py-0.2 border text-[0.625rem] font-bold rounded-xs ${
                       (leaderboard[1]?.improvementRate || 0) >= 0 ? 'bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-300 border-green-400' : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-400'
                     }`}>
                       Δ {leaderboard[1]?.improvementText || 'Baseline'}
                     </span>
                   </div>
-                  <p className="text-[10px] font-mono text-gray-400">
+                  <p className="text-[0.625rem] font-mono text-gray-400">
                     {leaderboard[1]?.percentile ? `${leaderboard[1].percentile}%ile` : '--'} • Total: {leaderboard[1]?.score || 0}/{leaderboard[1]?.maxScore || 198} pts ({leaderboard[1]?.totalAttempts || 1} Mocks)
                   </p>
                 </div>
@@ -1434,7 +1434,7 @@ export default function StudentDashboard({
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs sm:text-sm">
                     <span className="font-bold text-yellow-400">{leaderboard[0]?.percentage || 0}% Cumulative</span>
-                    <span className="px-2 py-0.5 border text-[10px] font-bold bg-green-900 text-green-300 border-green-500 rounded-xs">
+                    <span className="px-2 py-0.5 border text-[0.625rem] font-bold bg-green-900 text-green-300 border-green-500 rounded-xs">
                       Δ {leaderboard[0]?.improvementText || 'Baseline'}
                     </span>
                   </div>
@@ -1456,13 +1456,13 @@ export default function StudentDashboard({
                   </h3>
                   <div className="flex justify-center items-center gap-2 font-mono text-xs">
                     <span className="font-bold text-black dark:text-white">{leaderboard[2]?.percentage || 0}% Cumulative</span>
-                    <span className={`px-1.5 py-0.2 border text-[10px] font-bold rounded-xs ${
+                    <span className={`px-1.5 py-0.2 border text-[0.625rem] font-bold rounded-xs ${
                       (leaderboard[2]?.improvementRate || 0) >= 0 ? 'bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-300 border-green-400' : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-400'
                     }`}>
                       Δ {leaderboard[2]?.improvementText || 'Baseline'}
                     </span>
                   </div>
-                  <p className="text-[10px] font-mono text-gray-400">
+                  <p className="text-[0.625rem] font-mono text-gray-400">
                     {leaderboard[2]?.percentile ? `${leaderboard[2].percentile}%ile` : '--'} • Total: {leaderboard[2]?.score || 0}/{leaderboard[2]?.maxScore || 198} pts ({leaderboard[2]?.totalAttempts || 1} Mocks)
                   </p>
                 </div>
@@ -1480,7 +1480,7 @@ export default function StudentDashboard({
                   </div>
                   <button
                     onClick={() => setActiveTab('mocktest')}
-                    className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 uppercase font-bold text-[11px] hover:opacity-90 transition-opacity shrink-0 cursor-pointer rounded-xs self-stretch sm:self-auto text-center"
+                    className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 uppercase font-bold text-[0.6875rem] hover:opacity-90 transition-opacity shrink-0 cursor-pointer rounded-xs self-stretch sm:self-auto text-center"
                   >
                     Take Mock to Improve Rank ➔
                   </button>
@@ -1524,13 +1524,13 @@ export default function StudentDashboard({
                   </div>
                 ) : (
                   <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-                    <div className="md:hidden text-[10px] font-mono text-gray-400 dark:text-gray-500 pb-2 flex items-center gap-1">
+                    <div className="md:hidden text-[0.625rem] font-mono text-gray-400 dark:text-gray-500 pb-2 flex items-center gap-1">
                       <span className="material-symbols-outlined text-xs">swipe</span>
                       <span>Swipe table horizontally to view full metrics</span>
                     </div>
                     <table className="w-full text-left font-mono text-xs border-collapse whitespace-nowrap min-w-[720px]">
                       <thead>
-                        <tr className="border-b-2 border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[10px] text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+                        <tr className="border-b-2 border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 text-[0.625rem] text-gray-600 dark:text-gray-400 uppercase tracking-widest">
                           <th className="p-3">Rank</th>
                           <th className="p-3">Aspirant</th>
                           <th className="p-3">Cohort</th>
@@ -1565,26 +1565,26 @@ export default function StudentDashboard({
                               <td className="p-3">
                                 <div className="font-bold text-black dark:text-white uppercase flex items-center gap-1.5">
                                   <span>{row.name}</span>
-                                  {isMe && <span className="text-[9px] bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2">YOU</span>}
+                                  {isMe && <span className="text-[0.5625rem] bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.2">YOU</span>}
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="text-[10px] text-gray-400">{row.email}</span>
-                                  <span className="text-[9px] bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 px-1 rounded-xs border border-gray-200 dark:border-zinc-700">
+                                  <span className="text-[0.625rem] text-gray-400">{row.email}</span>
+                                  <span className="text-[0.5625rem] bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 px-1 rounded-xs border border-gray-200 dark:border-zinc-700">
                                     {row.totalAttempts} Mock{row.totalAttempts !== 1 ? 's' : ''}
                                   </span>
                                 </div>
                               </td>
                               <td className="p-3 text-gray-600 dark:text-gray-400">{row.targetExam}</td>
-                              <td className="p-3 text-gray-600 dark:text-gray-400 truncate max-w-[180px]" title={row.testTitle}>{row.testTitle}</td>
+                              <td className="p-3 text-gray-600 dark:text-gray-400 truncate max-w-[11.25rem]" title={row.testTitle}>{row.testTitle}</td>
                               <td className="p-3 text-right font-bold text-black dark:text-white">
                                 <div>{row.score}/{row.maxScore}</div>
-                                <div className="text-[9px] text-gray-400 font-normal">Avg: {row.avgScore} pts</div>
+                                <div className="text-[0.5625rem] text-gray-400 font-normal">Avg: {row.avgScore} pts</div>
                               </td>
                               <td className="p-3 text-right font-black text-black dark:text-white">
                                 {row.percentage || 0}%
                               </td>
                               <td className="p-3 text-center">
-                                <span className={`px-2 py-0.5 border text-[10px] font-bold ${
+                                <span className={`px-2 py-0.5 border text-[0.625rem] font-bold ${
                                   isPositive 
                                     ? 'bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-300 border-green-400' 
                                     : isNegative 
@@ -1597,7 +1597,7 @@ export default function StudentDashboard({
                               <td className="p-3 text-right text-black dark:text-white">{row.accuracy}%</td>
                               <td className="p-3 text-right font-bold text-green-700 dark:text-green-400">{row.percentile}%ile</td>
                               <td className="p-3 text-right">
-                                <span className={`text-[9px] font-bold uppercase px-2 py-0.5 border ${
+                                <span className={`text-[0.5625rem] font-bold uppercase px-2 py-0.5 border ${
                                   isRowAdmin
                                     ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white'
                                     : 'bg-surface-low dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-zinc-700'
@@ -1638,7 +1638,7 @@ export default function StudentDashboard({
                   <div className="border border-black dark:border-white/20 p-4 sm:p-5 space-y-3 sm:space-y-4 bg-surface-low dark:bg-zinc-900 rounded-xs">
                     <div className="flex justify-between items-start">
                       <h4 className="font-display font-black text-sm uppercase text-black dark:text-white">VARC Section</h4>
-                      <span className="text-[9px] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
+                      <span className="text-[0.5625rem] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
                         Section 01
                       </span>
                     </div>
@@ -1671,7 +1671,7 @@ export default function StudentDashboard({
                   <div className="border border-black dark:border-white/20 p-4 sm:p-5 space-y-3 sm:space-y-4 bg-surface-low dark:bg-zinc-900 rounded-xs">
                     <div className="flex justify-between items-start">
                       <h4 className="font-display font-black text-sm uppercase text-black dark:text-white">DILR Section</h4>
-                      <span className="text-[9px] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
+                      <span className="text-[0.5625rem] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
                         Section 02
                       </span>
                     </div>
@@ -1704,7 +1704,7 @@ export default function StudentDashboard({
                   <div className="border border-black dark:border-white/20 p-4 sm:p-5 space-y-3 sm:space-y-4 bg-surface-low dark:bg-zinc-900 rounded-xs">
                     <div className="flex justify-between items-start">
                       <h4 className="font-display font-black text-sm uppercase text-black dark:text-white">QA Section</h4>
-                      <span className="text-[9px] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
+                      <span className="text-[0.5625rem] font-bold border border-black dark:border-white/30 px-2 py-0.5 bg-white dark:bg-black text-black dark:text-white uppercase">
                         Section 03
                       </span>
                     </div>
@@ -1741,7 +1741,7 @@ export default function StudentDashboard({
                   <h3 className="font-display font-black text-base uppercase text-black dark:text-white">
                     Historical Percentile Progression
                   </h3>
-                  <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase">
+                  <span className="text-[0.625rem] text-gray-500 dark:text-gray-400 uppercase">
                     Trajectory across attempts
                   </span>
                 </div>
@@ -1752,12 +1752,12 @@ export default function StudentDashboard({
                       const perc = Number(att.percentile) || 50;
                       return (
                         <div key={att.id || `chart-${att.testTitle || 'mock'}-${att.date || att.score || i}`} className="min-w-[56px] sm:min-w-0 flex-1 flex flex-col items-center gap-1.5 sm:gap-2 h-full justify-end">
-                          <span className="text-[10px] font-bold text-black dark:text-white">{perc}%ile</span>
+                          <span className="text-[0.625rem] font-bold text-black dark:text-white">{perc}%ile</span>
                           <div 
-                            className="w-full max-w-[48px] bg-black dark:bg-white transition-colors hover:bg-yellow-400 dark:hover:bg-yellow-400 rounded-xs"
+                            className="w-full max-w-[3rem] bg-black dark:bg-white transition-colors hover:bg-yellow-400 dark:hover:bg-yellow-400 rounded-xs"
                             style={{ height: `${Math.max(15, (perc / 100) * 120)}px` }}
                           ></div>
-                          <span className="text-[9px] text-gray-500 dark:text-gray-400 truncate w-full text-center">
+                          <span className="text-[0.5625rem] text-gray-500 dark:text-gray-400 truncate w-full text-center">
                             Mock {i + 1}
                           </span>
                         </div>
@@ -1766,7 +1766,7 @@ export default function StudentDashboard({
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center text-xs text-gray-400 space-y-2">
                       <p>No historical attempts recorded yet.</p>
-                      <p className="text-[10px]">Complete your first mock test to generate live performance curves.</p>
+                      <p className="text-[0.625rem]">Complete your first mock test to generate live performance curves.</p>
                     </div>
                   )}
                 </div>
@@ -1796,7 +1796,7 @@ export default function StudentDashboard({
           <div className="bg-white dark:bg-[#181818] border-2 border-black dark:border-white/30 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-2xl animate-fadeIn rounded-xs">
             <div className="flex justify-between items-start border-b border-black dark:border-white/20 pb-4">
               <div className="pr-4">
-                <span className="text-[10px] font-bold uppercase tracking-widest bg-black dark:bg-white text-white dark:text-black px-2 py-0.5">
+                <span className="text-[0.625rem] font-bold uppercase tracking-widest bg-black dark:bg-white text-white dark:text-black px-2 py-0.5">
                   {previewCourse.category}
                 </span>
                 <h3 className="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-black dark:text-white mt-2">
@@ -1842,7 +1842,7 @@ export default function StudentDashboard({
                   <span className="material-symbols-outlined text-sm">check_circle</span>
                   <span>Active Curriculum Access</span>
                 </span>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">Granted by administration</span>
+                <span className="text-[0.625rem] text-gray-500 dark:text-gray-400 font-mono">Granted by administration</span>
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button

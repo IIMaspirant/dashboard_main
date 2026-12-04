@@ -160,7 +160,7 @@ export default function ScreenShield({
               Test questions are concealed because the exam window lost focus (Snipping tool / application switch detected).
             </p>
             {user?.email && (
-              <p className="text-gray-400 text-[11px] font-mono border-t border-gray-800 pt-3">
+              <p className="text-gray-400 text-[0.6875rem] font-mono border-t border-gray-800 pt-3">
                 Candidate: {user.email} (Switch Count: {blurCount})
               </p>
             )}

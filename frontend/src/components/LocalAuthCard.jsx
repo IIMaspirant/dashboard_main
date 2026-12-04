@@ -168,7 +168,7 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
         <h1 className="font-display font-black text-2xl md:text-3xl tracking-tighter uppercase text-black dark:text-white">
           IIMASPIRANT.IN
         </h1>
-        <p className="text-[10px] md:text-xs text-gray-500 dark:text-gray-400 font-mono tracking-widest uppercase mt-1">
+        <p className="text-[0.625rem] md:text-xs text-gray-500 dark:text-gray-400 font-mono tracking-widest uppercase mt-1">
           The Path to Excellence
         </p>
       </div>
@@ -189,8 +189,8 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
         {/* Global Error Banner */}
         {error && (
           <div className="p-3.5 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-mono leading-relaxed space-y-1">
-            <div className="flex items-center gap-1.5 font-bold uppercase text-[10px] text-red-800 dark:text-red-300">
-              <span className="material-symbols-outlined text-[15px]">error</span>
+            <div className="flex items-center gap-1.5 font-bold uppercase text-[0.625rem] text-red-800 dark:text-red-300">
+              <span className="material-symbols-outlined text-[0.9375rem]">error</span>
               <span>Authentication Notice</span>
             </div>
             <p>{error}</p>
@@ -200,14 +200,14 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
         {/* Global Success / Pending Approval Banner */}
         {message && (
           <div className="p-4 border-2 border-black dark:border-white/30 bg-amber-50 dark:bg-amber-950/30 text-amber-950 dark:text-amber-200 text-xs font-mono leading-relaxed space-y-2">
-            <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] text-amber-900 dark:text-amber-300 tracking-wider">
-              <span className="material-symbols-outlined text-[18px]">verified</span>
+            <div className="flex items-center gap-1.5 font-bold uppercase text-[0.6875rem] text-amber-900 dark:text-amber-300 tracking-wider">
+              <span className="material-symbols-outlined text-[1.125rem]">verified</span>
               <span>Account Registration Submitted</span>
             </div>
             <p className="text-xs font-sans text-gray-800 dark:text-gray-200">
               {message}
             </p>
-            <div className="pt-1.5 border-t border-amber-200 dark:border-amber-900/60 text-[10px] font-mono text-amber-800 dark:text-amber-400">
+            <div className="pt-1.5 border-t border-amber-200 dark:border-amber-900/60 text-[0.625rem] font-mono text-amber-800 dark:text-amber-400">
               💡 Tip: Remember your password. You will receive immediate access once approved.
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
         <form onSubmit={isSignUp ? handleRegister : handleSignIn} className="space-y-4">
           {isSignUp && (
             <div className="space-y-1.5">
-              <label htmlFor="local-auth-name" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <label htmlFor="local-auth-name" className="block text-[0.5625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Full Name
               </label>
               <input
@@ -235,7 +235,7 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="local-auth-email" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            <label htmlFor="local-auth-email" className="block text-[0.5625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
               Email Address
             </label>
             <input
@@ -253,14 +253,14 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
 
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label htmlFor="local-auth-password" className="block text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <label htmlFor="local-auth-password" className="block text-[0.5625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Password
               </label>
               {!isSignUp && (
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-[9px] font-semibold text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white underline cursor-pointer"
+                  className="text-[0.5625rem] font-semibold text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white underline cursor-pointer"
                   disabled={loading}
                 >
                   Forgot?
@@ -292,7 +292,7 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
 
           <div className="relative flex py-2 items-center">
             <div className="flex-grow border-t border-gray-300 dark:border-zinc-700"></div>
-            <span className="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-widest text-gray-400">OR</span>
+            <span className="flex-shrink mx-3 text-[0.625rem] font-mono uppercase tracking-widest text-gray-400">OR</span>
             <div className="flex-grow border-t border-gray-300 dark:border-zinc-700"></div>
           </div>
 
