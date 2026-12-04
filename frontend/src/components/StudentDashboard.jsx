@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { INITIAL_COURSES } from '../data.js';
-import { checkIsApprovedAdmin } from '../utils/adminUtils.js';
-import { fetchEvents as getFirebaseEvents, fetchLeaderboard as getFirebaseLeaderboard, rsvpEvent, fetchCounter } from '../services/firebaseService.js';
+import { checkIsApprovedAdmin, isMockGranted } from '../utils/adminUtils.js';
+import { fetchEvents as getFirebaseEvents, fetchLeaderboard as getFirebaseLeaderboard, rsvpEvent, fetchCounter, deleteOwnAccount } from '../services/firebaseService.js';
+import { auth } from '../firebase.js';
 
 const EMPTY_ARRAY = [];
 
@@ -35,6 +36,12 @@ export default function StudentDashboard({
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardSearch, setLeaderboardSearch] = useState('');
 
+  // Account Deletion State
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
   const userEmail = (currentUser?.email || '').toLowerCase();
   const userName = currentUser?.name || currentUser?.username || 'Aspirant';
   const isUserAdmin = checkIsApprovedAdmin(currentUser, Boolean(currentUser));
@@ -48,7 +55,15 @@ export default function StudentDashboard({
     return (studentRecord && studentRecord.enrolledCourses) || (currentUser && currentUser.enrolledCourses) || [];
   }, [studentRecord, currentUser]);
 
-  // Only courses explicitly granted to this student by admin
+  const myMocks = useMemo(() => {
+    return (studentRecord && studentRecord.enrolledMocks) || (currentUser && currentUser.enrolledMocks) || [];
+  }, [studentRecord, currentUser]);
+
+  // Only mock tests explicitly granted to this student by admin (admins see all)
+  const myAccessibleMocks = useMemo(() => {
+    if (isUserAdmin) return mocks || [];
+    return (mocks || []).filter(m => isMockGranted(m, myMocks));
+  }, [mocks, myMocks, isUserAdmin]);
   const myAccessibleCourses = useMemo(() => {
     return allCourses.filter(c => 
       (myCourses || []).some(mc => 
@@ -217,7 +232,7 @@ export default function StudentDashboard({
     const tabs = [
       { id: 'overview', label: 'Overview', icon: 'dashboard', badge: null },
       { id: 'courses', label: 'My Courses', icon: 'school', badge: myAccessibleCourses.length > 0 ? `${myAccessibleCourses.length} Subscribed` : '0 Courses' },
-      { id: 'mocktest', label: 'Mock Tests', icon: 'assignment_turned_in', badge: `${mocks?.length || 0} CBT` },
+      { id: 'mocktest', label: 'Mock Tests', icon: 'assignment_turned_in', badge: myAccessibleMocks.length > 0 ? `${myAccessibleMocks.length} CBT` : '0 Mocks' },
     ];
     if (isUserAdmin) {
       tabs.push({ id: 'leaderboard', label: 'Leaderboard', icon: 'leaderboard', badge: 'Admin Only' });
@@ -228,7 +243,7 @@ export default function StudentDashboard({
       { id: 'analytics', label: 'Diagnostic Analytics', icon: 'query_stats', badge: 'Telemetry' },
     );
     return tabs;
-  }, [allCourses.length, mocks?.length, isUserAdmin]);
+  }, [myAccessibleCourses.length, myAccessibleMocks.length, isUserAdmin]);
 
   return (
     <div className="w-full bg-[#fbfbfb] dark:bg-[#0f0f0f] text-[#1b1b1b] dark:text-[#f0f0f0] min-h-[calc(100vh-80px)] py-4 sm:py-8 px-3 sm:px-6 lg:px-12 animate-fadeIn transition-colors">
@@ -527,9 +542,9 @@ export default function StudentDashboard({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   {myAccessibleCourses.length > 0 ? (
-                    myAccessibleCourses.map((courseObj, i) => {
+                    myAccessibleCourses.map((courseObj) => {
                       const category = courseObj.category || 'CURRICULUM';
-                      const progress = 35 + ((i * 25) % 55);
+                      const moduleCount = courseObj.modules || `${(courseObj.sections || []).length} Modules`;
                       return (
                         <div key={courseObj?.id || `mycourse-${courseObj.title}`} className="border border-black dark:border-white/20 bg-[#fafafa] dark:bg-zinc-900 p-4 sm:p-5 space-y-3 rounded-xs">
                           <div className="flex justify-between items-center gap-2">
@@ -543,16 +558,12 @@ export default function StudentDashboard({
                           <h4 className="font-display font-black text-sm uppercase leading-tight text-black dark:text-white line-clamp-2">
                             {courseObj.title}
                           </h4>
-                          <div>
-                            <div className="flex justify-between text-xs font-mono mb-1 font-bold">
-                              <span>Curriculum Completed</span>
-                              <span>{progress}%</span>
-                            </div>
-                            <div className="w-full bg-gray-200 dark:bg-zinc-700 h-2.5 border border-black dark:border-white/20 rounded-xs overflow-hidden">
-                              <div className="bg-black dark:bg-white h-full transition-[width]" style={{ width: `${progress}%` }}></div>
-                            </div>
+                          <div className="flex justify-between text-xs font-mono text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-zinc-800 pt-2">
+                            <span>{courseObj.duration || 'Self-Paced'}</span>
+                            <span className="font-bold text-black dark:text-white">{moduleCount}</span>
                           </div>
                           <button 
+                            type="button"
                             onClick={() => setPreviewCourse(courseObj)} 
                             className="w-full border border-black dark:border-white/30 py-2.5 text-xs font-bold uppercase tracking-wider font-mono hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer active:scale-95 text-black dark:text-white rounded-xs"
                           >
@@ -633,6 +644,105 @@ export default function StudentDashboard({
                       Attempt First CBT Mock Test
                     </button>
                   </div>
+                )}
+              </div>
+
+              {/* Account Privacy & Self-Service Deletion */}
+              <div className="border border-red-500/60 bg-white dark:bg-[#181818] p-4 sm:p-6 space-y-4 rounded-xs font-mono">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display font-black text-sm uppercase tracking-tight text-black dark:text-white">
+                      Account Settings &amp; Data Deletion
+                    </h3>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                      Permanently delete your student profile and Firebase authentication credentials.
+                    </p>
+                  </div>
+                  {!showDeleteConfirm && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteConfirm(true);
+                        setDeleteError('');
+                      }}
+                      className="px-4 py-2 border border-red-600 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-wider hover:bg-red-600 hover:text-white transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                    >
+                      Delete Account
+                    </button>
+                  )}
+                </div>
+
+                {showDeleteConfirm && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setDeleteError('');
+                      setDeleteLoading(true);
+                      try {
+                        await deleteOwnAccount(deletePassword);
+                        setShowDeleteConfirm(false);
+                        if (onLocalSignOut) await onLocalSignOut();
+                      } catch (err) {
+                        if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                          setDeleteError('Incorrect password. Please re-enter your current password.');
+                        } else if (err.code === 'auth/requires-recent-login') {
+                          setDeleteError('Please sign out and sign back in cleanly before deleting your account.');
+                        } else {
+                          setDeleteError(err.message || 'Unable to delete account right now.');
+                        }
+                      } finally {
+                        setDeleteLoading(false);
+                      }
+                    }}
+                    className="border-t border-red-200 dark:border-red-900/50 pt-4 space-y-3 text-xs"
+                  >
+                    <p className="text-[11px] text-red-700 dark:text-red-300 font-bold">
+                      This action is permanent and removes your profile and active access immediately.
+                    </p>
+                    {deleteError && (
+                      <div className="p-2.5 border border-red-500 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-[11px]">
+                        {deleteError}
+                      </div>
+                    )}
+                    {(auth.currentUser?.providerData || []).some(p => p.providerId === 'password') && (
+                      <div>
+                        <label htmlFor="delete-account-pw" className="block text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400 mb-1">
+                          Confirm Current Password
+                        </label>
+                        <input
+                          id="delete-account-pw"
+                          type="password"
+                          required
+                          value={deletePassword}
+                          onChange={(e) => setDeletePassword(e.target.value)}
+                          placeholder="Enter password to confirm"
+                          className="w-full sm:max-w-xs border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 text-black dark:text-white p-2 text-xs outline-none"
+                          disabled={deleteLoading}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        disabled={deleteLoading}
+                        className="px-4 py-2 bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                      >
+                        {deleteLoading ? 'Deleting Account…' : 'Confirm Permanent Deletion'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deleteLoading}
+                        onClick={() => {
+                          setShowDeleteConfirm(false);
+                          setDeletePassword('');
+                          setDeleteError('');
+                        }}
+                        className="px-4 py-2 border border-black dark:border-white/20 text-[10px] font-bold uppercase hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
                 )}
               </div>
             </div>
@@ -820,6 +930,29 @@ export default function StudentDashboard({
           {/* ---------------------------------------------------------- */}
           {activeTab === 'mocktest' && (
             <div className="space-y-6 animate-fadeIn">
+              {myAccessibleMocks.length === 0 ? (
+                <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 sm:p-14 text-center space-y-5 rounded-xs">
+                  <div className="w-16 h-16 bg-gray-100 dark:bg-zinc-800 text-gray-400 dark:text-zinc-500 rounded-full flex items-center justify-center mx-auto border border-black dark:border-white/20">
+                    <span className="material-symbols-outlined text-3xl">assignment_turned_in</span>
+                  </div>
+                  <div className="space-y-2 max-w-md mx-auto">
+                    <h3 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-black dark:text-white">
+                      You haven't subscribed to any mock test
+                    </h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 font-mono leading-relaxed">
+                      Mock test access is assigned manually by the admin team. Once your administrator grants access to a mock test, you will be able to launch the CBT exam and view detailed analysis here.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <div className="inline-flex items-center gap-2 border border-black dark:border-white/20 bg-surface-low dark:bg-zinc-900 px-4 py-2 text-xs font-mono text-gray-700 dark:text-gray-300">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      <span>Account: <strong className="text-black dark:text-white">{userEmail || 'Aspirant'}</strong></span>
+                      <span>•</span>
+                      <span>0 Mock Tests Granted</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
               <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-4 sm:p-6 space-y-4 sm:space-y-6 transition-colors rounded-xs">
                 <div className="border-b border-black dark:border-white/20 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -832,7 +965,7 @@ export default function StudentDashboard({
                     </p>
                   </div>
                   <span className="font-mono text-xs bg-black dark:bg-white text-white dark:text-black px-3 py-1 font-bold uppercase self-start sm:self-auto rounded-xs">
-                    {mocks.length} Tests Ready
+                    {myAccessibleMocks.length} {myAccessibleMocks.length === 1 ? 'Test' : 'Tests'} Ready
                   </span>
                 </div>
 
@@ -863,7 +996,7 @@ export default function StudentDashboard({
 
                 {/* Mocks Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 pt-2">
-                  {mocks
+                  {myAccessibleMocks
                     .filter(m => {
                       const matchesSearch = (m.title || '').toLowerCase().includes(mockSearch.toLowerCase()) ||
                         (m.tag || '').toLowerCase().includes(mockSearch.toLowerCase());
@@ -943,8 +1076,9 @@ export default function StudentDashboard({
                         </div>
                       );
                     })}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -991,7 +1125,7 @@ export default function StudentDashboard({
                 {/* Calendar Timeline List */}
                 {eventsLoading ? (
                   <div className="p-12 text-center text-xs font-mono text-gray-500 dark:text-gray-400">
-                    Loading live schedule from MongoDB...
+                    Loading live schedule from Firebase Firestore...
                   </div>
                 ) : (
                   <div className="space-y-4">

@@ -4,7 +4,6 @@ import { Navigate, Outlet } from 'react-router-dom';
 // import { useUser } from '@clerk/clerk-react';
 import { useApp } from '../context/AppContext.jsx';
 import { checkIsApprovedAdmin } from '../utils/adminUtils.js';
-import { makeStudentAdmin } from '../services/firebaseService.js';
 
 // These were the clerk functionality
 // const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -76,16 +75,6 @@ export function ProtectedRouteAdmin() {
           >
             Go to Dashboard
           </a>
-          <button
-            type="button"
-            onClick={async () => {
-              await makeStudentAdmin(currentUser.email);
-              window.location.reload();
-            }}
-            className="border border-black dark:border-yellow-500 text-black dark:text-yellow-400 bg-yellow-400 dark:bg-yellow-950/50 py-2.5 px-6 text-xs font-mono font-bold uppercase tracking-widest hover:bg-yellow-500 cursor-pointer transition-colors"
-          >
-            Grant Admin Role to this Account
-          </button>
         </div>
       </div>
     );

@@ -5,6 +5,10 @@ import {
   onAuthStateChanged,
   sendPasswordResetEmail,
   sendEmailVerification,
+  deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   GoogleAuthProvider,
   signInWithPopup,
   setPersistence,
@@ -25,6 +29,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import { isConfiguredSuperAdminEmail } from '../utils/adminUtils';
 import {
   INITIAL_COURSES,
   INITIAL_MOCKS,
@@ -35,6 +40,48 @@ import {
 // ==========================================
 // 1. AUTHENTICATION SERVICES
 // ==========================================
+
+// Tracks active sign-in / registration / Google popup flows so onAuthStateChanged
+// does not sign out a user mid-flight before their Firestore profile is written.
+let activeAuthFlows = 0;
+
+async function waitForActiveAuthFlows() {
+  let checks = 0;
+  while (activeAuthFlows > 0 && checks < 50) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    checks += 1;
+  }
+}
+
+async function findUserDocsByEmail(email) {
+  const cleanEmail = email ? email.toLowerCase().trim() : '';
+  if (!cleanEmail) return [];
+  const snapshot = await getDocs(collection(db, 'users'));
+  return snapshot.docs.filter(d => d.data().email?.toLowerCase().trim() === cleanEmail);
+}
+
+function mergeStudentRecords(existing, incoming) {
+  if (!existing) return incoming;
+  const mergedCourses = Array.from(new Set([
+    ...(existing.enrolledCourses || []),
+    ...(incoming.enrolledCourses || [])
+  ]));
+  const mergedMocks = Array.from(new Set([
+    ...(existing.enrolledMocks || []),
+    ...(incoming.enrolledMocks || [])
+  ]));
+  const preferIncoming = (incoming.uid && incoming.id === incoming.uid) || (!existing.uid || existing.id !== existing.uid);
+  const primary = preferIncoming ? incoming : existing;
+  const secondary = preferIncoming ? existing : incoming;
+  return {
+    ...secondary,
+    ...primary,
+    enrolledCourses: mergedCourses,
+    enrolledMocks: mergedMocks,
+    verified: Boolean(primary.verified || secondary.verified || primary.status === 'Active'),
+    isBlocked: Boolean(primary.isBlocked || primary.status === 'Revoked' || primary.status === 'Suspended')
+  };
+}
 
 export async function checkIfUserBlocked(email, uid) {
   try {
@@ -51,11 +98,9 @@ export async function checkIfUserBlocked(email, uid) {
     }
 
     if (!userDocData && cleanEmail) {
-      const q = collection(db, 'users');
-      const snapshot = await getDocs(q);
-      const matched = snapshot.docs.find(d => d.data().email?.toLowerCase() === cleanEmail);
-      if (matched) {
-        userDocData = matched.data();
+      const matchedDocs = await findUserDocsByEmail(cleanEmail);
+      if (matchedDocs.length > 0) {
+        userDocData = matchedDocs[0].data();
       }
     }
 
@@ -117,49 +162,57 @@ export async function sendOtpToMailbox(email, name = 'Aspirant', customCode = nu
     console.warn("Could not store OTP in Firestore:", err);
   }
 
-  // 2. Dispatch email to student's actual mailbox via Web3Forms API
-  try {
-    await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '9646b9a8-3837-4f6c-8519-7e5fbc09d17d',
-        subject: `IIMaspirant.in - Your Registration Verification OTP: ${code}`,
-        from_name: 'IIMaspirant.in Admissions',
-        to_email: cleanEmail,
-        reply_to: 'support@iimaspirant.in',
-        email: cleanEmail,
-        name: name,
-        message: `Hello ${name},\n\nYour 6-digit verification OTP code for IIMaspirant.in is:\n\n${code}\n\nEnter this code on the registration page to activate your MBA preparation account.\n\nBest regards,\nIIMaspirant.in Team`
-      })
-    });
-  } catch (mailErr) {
-    console.warn("Mail dispatch attempt logged:", mailErr);
+  // 2. Dispatch email to student's mailbox if Web3Forms key is configured via env
+  const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+  if (web3formsKey) {
+    try {
+      await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          subject: `IIMaspirant.in - Your Registration Verification OTP: ${code}`,
+          from_name: 'IIMaspirant.in Admissions',
+          to_email: cleanEmail,
+          reply_to: 'support@iimaspirant.in',
+          email: cleanEmail,
+          name: name,
+          message: `Hello ${name},\n\nYour 6-digit verification OTP code for IIMaspirant.in is:\n\n${code}\n\nEnter this code on the registration page to activate your MBA preparation account.\n\nBest regards,\nIIMaspirant.in Team`
+        })
+      });
+    } catch (mailErr) {
+      console.warn("Mail dispatch attempt logged:", mailErr);
+    }
   }
 
-  return { success: true, code, email: cleanEmail };
+  return { success: true, email: cleanEmail };
 }
 
 export async function verifyEmailOtp(email, enteredOtp, localCode = null) {
   const cleanEmail = email.trim().toLowerCase();
   const cleanEntered = String(enteredOtp).trim();
-  
+
   if (localCode && cleanEntered === String(localCode).trim()) {
     return true;
   }
-  
+
   try {
-    const otpDoc = await getDoc(doc(db, 'email_otps', cleanEmail));
+    const otpRef = doc(db, 'email_otps', cleanEmail);
+    const otpDoc = await getDoc(otpRef);
     if (otpDoc.exists()) {
       const data = otpDoc.data();
-      if (String(data.otp).trim() === cleanEntered) {
+      const expiresAtMs = data.expiresAt ? new Date(data.expiresAt).getTime() : 0;
+      const isExpired = !expiresAtMs || Date.now() > expiresAtMs;
+      if (!isExpired && String(data.otp).trim() === cleanEntered) {
+        // Consume single-use OTP immediately
+        try { await deleteDoc(otpRef); } catch (e) {}
         return true;
       }
     }
   } catch (e) {
     console.warn("Could not verify OTP against Firestore:", e);
   }
-  
+
   return false;
 }
 
@@ -170,40 +223,81 @@ export async function signInWithGoogle() {
     console.warn("Could not set browser session persistence:", pErr);
   }
 
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  const result = await signInWithPopup(auth, provider);
-  const user = result.user;
+  activeAuthFlows += 1;
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
 
-  // Mark session start timestamp
-  markUserActive();
+    // Mark session start timestamp
+    markUserActive();
 
-  // 1. Check if user is blocked or revoked
-  const isBlocked = await checkIfUserBlocked(user.email, user.uid);
-  if (isBlocked) {
-    await signOut(auth);
-    throw new Error('Your student account access has been revoked or removed by the administration. Please contact support@iimaspirant.in.');
-  }
+    // 1. Check if user is blocked or revoked
+    const isBlocked = await checkIfUserBlocked(user.email, user.uid);
+    if (isBlocked) {
+      await signOut(auth);
+      throw new Error('Your student account access has been revoked or removed by the administration. Please contact support@iimaspirant.in.');
+    }
 
-  const userDocRef = doc(db, 'users', user.uid);
-  const userSnapshot = await getDoc(userDocRef);
+    const userDocRef = doc(db, 'users', user.uid);
+    const userSnapshot = await getDoc(userDocRef);
 
-  const isAdmin = user.email?.toLowerCase().includes('admin') || user.email?.toLowerCase() === 'admin@iimaspirant.in';
+    const isAdmin = isConfiguredSuperAdminEmail(user.email);
 
-  let profile = {
-    uid: user.uid,
-    email: user.email,
-    username: user.displayName || user.email?.split('@')[0] || 'Aspirant',
-    role: isAdmin ? 'admin' : 'student',
-    isAdmin: isAdmin,
-    status: isAdmin ? 'Active' : 'Pending',
-    verified: isAdmin,
-    targetExam: 'CAT 2026',
-    enrolledCourses: []
-  };
+    let profile = {
+      id: user.uid,
+      uid: user.uid,
+      email: user.email?.toLowerCase().trim(),
+      username: user.displayName || user.email?.split('@')[0] || 'Aspirant',
+      name: user.displayName || user.email?.split('@')[0] || 'Aspirant',
+      role: isAdmin ? 'admin' : 'student',
+      isAdmin: isAdmin,
+      status: isAdmin ? 'Active' : 'Pending',
+      verified: isAdmin,
+      targetExam: 'CAT 2026',
+      enrolledCourses: []
+    };
 
-  if (userSnapshot.exists()) {
-    profile = { ...profile, ...userSnapshot.data() };
+    if (userSnapshot.exists()) {
+      profile = { ...profile, ...userSnapshot.data(), id: user.uid, uid: user.uid };
+    } else {
+      // Check if admin pre-created or student previously registered under another doc ID
+      const matchedDocs = await findUserDocsByEmail(user.email);
+      if (matchedDocs.length > 0) {
+        const mergedData = matchedDocs.reduce((acc, d) => mergeStudentRecords(acc, { id: d.id, ...d.data() }), null);
+        profile = {
+          ...profile,
+          ...mergedData,
+          id: user.uid,
+          uid: user.uid,
+          email: user.email?.toLowerCase().trim()
+        };
+        await setDoc(userDocRef, { ...profile, updatedAt: serverTimestamp() }, { merge: true });
+      } else {
+        await setDoc(userDocRef, {
+          ...profile,
+          registeredDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          createdAt: serverTimestamp()
+        }, { merge: true });
+
+        await addActivity({
+          type: 'registration',
+          userId: user.uid,
+          userEmail: user.email,
+          user: profile.username,
+          text: `${profile.username} registered via Google (${isAdmin ? 'Active' : 'Pending Approval'}).`,
+          time: 'Just now',
+          icon: 'person_add'
+        });
+
+        if (!isAdmin) {
+          await signOut(auth);
+          throw new Error('Your Google registration was submitted successfully and is pending administrator approval. Once approved by the admin in the Student Directory, you will be able to sign in.');
+        }
+      }
+    }
+
     if (!profile.isAdmin) {
       if (profile.status === 'Pending' || profile.verified === false) {
         await signOut(auth);
@@ -214,30 +308,11 @@ export async function signInWithGoogle() {
         throw new Error('Your student account access has been revoked by the administration. Please contact support@iimaspirant.in.');
       }
     }
-  } else {
-    await setDoc(userDocRef, {
-      ...profile,
-      registeredDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      createdAt: serverTimestamp()
-    }, { merge: true });
 
-    await addActivity({
-      type: 'registration',
-      userId: user.uid,
-      userEmail: user.email,
-      user: profile.username,
-      text: `${profile.username} registered via Google (${isAdmin ? 'Active' : 'Pending Approval'}).`,
-      time: 'Just now',
-      icon: 'person_add'
-    });
-
-    if (!isAdmin) {
-      await signOut(auth);
-      throw new Error('Your Google registration was submitted successfully and is pending administrator approval. Once approved by the admin in the Student Directory, you will be able to sign in.');
-    }
+    return profile;
+  } finally {
+    activeAuthFlows = Math.max(0, activeAuthFlows - 1);
   }
-
-  return profile;
 }
 
 export async function loginUser(email, password) {
@@ -255,68 +330,77 @@ export async function loginUser(email, password) {
     throw new Error('Your student account access has been revoked or removed by the administration. Please contact support@iimaspirant.in.');
   }
 
-  const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
-  const user = userCredential.user;
+  activeAuthFlows += 1;
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
+    const user = userCredential.user;
 
-  // Mark session start timestamp
-  markUserActive();
+    // Mark session start timestamp
+    markUserActive();
 
-  // 2. Check UID
-  const isUidBlocked = await checkIfUserBlocked(user.email, user.uid);
-  if (isUidBlocked) {
-    await signOut(auth);
-    throw new Error('Your student account access has been revoked or removed by the administration. Please contact support@iimaspirant.in.');
-  }
+    // 2. Check UID
+    const isUidBlocked = await checkIfUserBlocked(user.email, user.uid);
+    if (isUidBlocked) {
+      await signOut(auth);
+      throw new Error('Your student account access has been revoked or removed by the administration. Please contact support@iimaspirant.in.');
+    }
 
-  // Fetch Firestore user profile
-  const userDocRef = doc(db, 'users', user.uid);
-  const userSnapshot = await getDoc(userDocRef);
+    // Fetch Firestore user profile
+    const userDocRef = doc(db, 'users', user.uid);
+    const userSnapshot = await getDoc(userDocRef);
 
-  let profile = {
-    uid: user.uid,
-    email: user.email,
-    username: user.displayName || cleanEmail.split('@')[0],
-    role: 'student',
-    isAdmin: false,
-    status: 'Pending',
-    verified: false
-  };
+    let profile = {
+      id: user.uid,
+      uid: user.uid,
+      email: user.email?.toLowerCase().trim() || cleanEmail,
+      username: user.displayName || cleanEmail.split('@')[0],
+      name: user.displayName || cleanEmail.split('@')[0],
+      role: 'student',
+      isAdmin: false,
+      status: 'Pending',
+      verified: false,
+      targetExam: 'CAT 2026',
+      enrolledCourses: []
+    };
 
-  if (userSnapshot.exists()) {
-    profile = { ...profile, ...userSnapshot.data() };
-  } else {
-    const q = collection(db, 'users');
-    const snapshot = await getDocs(q);
-    const existingDoc = snapshot.docs.find(d => d.data().email?.toLowerCase() === cleanEmail);
-    if (existingDoc) {
-      profile = { ...profile, ...existingDoc.data(), uid: user.uid };
-      await setDoc(userDocRef, profile, { merge: true });
+    if (userSnapshot.exists()) {
+      profile = { ...profile, ...userSnapshot.data(), id: user.uid, uid: user.uid };
     } else {
-      const isAdmin = cleanEmail.includes('admin') || cleanEmail === 'admin@iimaspirant.in';
-      profile.role = isAdmin ? 'admin' : 'student';
-      profile.isAdmin = isAdmin;
-      profile.status = isAdmin ? 'Active' : 'Pending';
-      profile.verified = isAdmin;
-      await setDoc(userDocRef, {
-        ...profile,
-        createdAt: serverTimestamp()
-      }, { merge: true });
+      const matchedDocs = await findUserDocsByEmail(cleanEmail);
+      if (matchedDocs.length > 0) {
+        const mergedData = matchedDocs.reduce((acc, d) => mergeStudentRecords(acc, { id: d.id, ...d.data() }), null);
+        profile = { ...profile, ...mergedData, id: user.uid, uid: user.uid };
+        await setDoc(userDocRef, { ...profile, updatedAt: serverTimestamp() }, { merge: true });
+      } else {
+        const isAdmin = isConfiguredSuperAdminEmail(cleanEmail);
+        profile.role = isAdmin ? 'admin' : 'student';
+        profile.isAdmin = isAdmin;
+        profile.status = isAdmin ? 'Active' : 'Pending';
+        profile.verified = isAdmin;
+        await setDoc(userDocRef, {
+          ...profile,
+          registeredDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      }
     }
-  }
 
-  // Check approval and revocation status (unless admin)
-  if (!profile.isAdmin) {
-    if (profile.status === 'Pending' || profile.verified === false) {
-      await signOut(auth);
-      throw new Error('Your account is currently pending administrator approval. Please wait for an administrator to approve your access in the Student Directory. Remember your credentials.');
+    // Check approval and revocation status (unless admin)
+    if (!profile.isAdmin) {
+      if (profile.status === 'Pending' || profile.verified === false) {
+        await signOut(auth);
+        throw new Error('Your account is currently pending administrator approval. Please wait for an administrator to approve your access in the Student Directory. Remember your credentials.');
+      }
+      if (profile.status === 'Revoked' || profile.status === 'Suspended' || profile.status === 'Deleted' || profile.isBlocked === true) {
+        await signOut(auth);
+        throw new Error('Your student account access has been revoked by the administration. Please contact support@iimaspirant.in.');
+      }
     }
-    if (profile.status === 'Revoked' || profile.status === 'Suspended' || profile.status === 'Deleted' || profile.isBlocked === true) {
-      await signOut(auth);
-      throw new Error('Your student account access has been revoked by the administration. Please contact support@iimaspirant.in.');
-    }
-  }
 
-  return profile;
+    return profile;
+  } finally {
+    activeAuthFlows = Math.max(0, activeAuthFlows - 1);
+  }
 }
 
 export async function registerUser(name, email, password, extraOptions = {}) {
@@ -332,65 +416,98 @@ export async function registerUser(name, email, password, extraOptions = {}) {
     throw new Error('This email address has been restricted by the administration. Please contact support@iimaspirant.in.');
   }
 
-  let userCredential;
-  let user;
+  activeAuthFlows += 1;
   try {
-    userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-    user = userCredential.user;
-  } catch (authErr) {
-    // If user already exists in Firebase Auth, sign in to link & update their Firestore student record
-    if (authErr.code === 'auth/email-already-in-use') {
-      try {
-        const signinResult = await signInWithEmailAndPassword(auth, cleanEmail, password);
-        user = signinResult.user;
-      } catch (signInErr) {
+    let userCredential;
+    let user;
+    try {
+      userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      user = userCredential.user;
+    } catch (authErr) {
+      // If user already exists in Firebase Auth, sign in to link & update their Firestore student record
+      if (authErr.code === 'auth/email-already-in-use') {
+        try {
+          const signinResult = await signInWithEmailAndPassword(auth, cleanEmail, password);
+          user = signinResult.user;
+        } catch (signInErr) {
+          throw authErr;
+        }
+      } else {
         throw authErr;
       }
-    } else {
-      throw authErr;
     }
+
+    // Preserve any existing student record created earlier by Admin (e.g., courses/approval)
+    let existingData = {};
+    try {
+      const matchedDocs = await findUserDocsByEmail(cleanEmail);
+      if (matchedDocs.length > 0) {
+        existingData = matchedDocs.reduce((acc, d) => mergeStudentRecords(acc, { id: d.id, ...d.data() }), {}) || {};
+      }
+    } catch (lookupErr) {
+      console.warn('Could not check existing student profile during registration:', lookupErr);
+    }
+
+    const isAdmin = isConfiguredSuperAdminEmail(cleanEmail);
+    const wasPreApproved = existingData.status === 'Active' && existingData.verified === true;
+    const initialStatus = isAdmin ? 'Active' : (wasPreApproved ? 'Active' : (extraOptions.status || 'Pending'));
+    const initialVerified = isAdmin ? true : (wasPreApproved ? true : (extraOptions.verified !== undefined ? extraOptions.verified : false));
+
+    const userProfile = {
+      id: user.uid,
+      uid: user.uid,
+      username: name.trim(),
+      name: name.trim(),
+      email: cleanEmail,
+      role: existingData.role || (isAdmin ? 'admin' : 'student'),
+      isAdmin: Boolean(existingData.isAdmin || isAdmin),
+      status: initialStatus,
+      verified: initialVerified,
+      isBlocked: false,
+      targetExam: extraOptions.targetExam || existingData.targetExam || 'CAT 2026',
+      enrolledCourses: extraOptions.enrolledCourses || existingData.enrolledCourses || [],
+      enrolledMocks: extraOptions.enrolledMocks || existingData.enrolledMocks || [],
+      registeredDate: existingData.registeredDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      createdAt: existingData.createdAt || serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(doc(db, 'users', user.uid), userProfile, { merge: true });
+
+    // Trigger Firebase verification email cleanly while still authenticated
+    if (!user.emailVerified) {
+      try {
+        await sendEmailVerification(user);
+      } catch (verErr) {
+        console.warn('Could not send Firebase verification email:', verErr);
+      }
+    }
+
+    // Clean up non-UID placeholder doc once merged into users/{uid}
+    if (existingData.id && existingData.id !== user.uid) {
+      try { await deleteDoc(doc(db, 'users', String(existingData.id))); } catch (e) {}
+    }
+
+    // Add activity log
+    await addActivity({
+      type: 'registration',
+      userId: user.uid,
+      userEmail: userProfile.email,
+      user: name.trim(),
+      text: `${name.trim()} registered as student (${initialStatus}).`,
+      time: 'Just now',
+      icon: 'person_add'
+    });
+
+    // If registering as pending student, sign out immediately so they wait for admin approval
+    if (!userProfile.isAdmin && !initialVerified && !extraOptions.autoLogin) {
+      await signOut(auth);
+    }
+
+    return userProfile;
+  } finally {
+    activeAuthFlows = Math.max(0, activeAuthFlows - 1);
   }
-
-  const isAdmin = cleanEmail.includes('admin') || cleanEmail === 'admin@iimaspirant.in';
-  const initialStatus = extraOptions.status || (isAdmin ? 'Active' : 'Pending');
-  const initialVerified = extraOptions.verified !== undefined ? extraOptions.verified : isAdmin;
-
-  const userProfile = {
-    uid: user.uid,
-    username: name.trim(),
-    name: name.trim(),
-    email: cleanEmail,
-    role: isAdmin ? 'admin' : 'student',
-    isAdmin: isAdmin,
-    status: initialStatus,
-    verified: initialVerified,
-    isBlocked: false,
-    targetExam: extraOptions.targetExam || 'CAT 2026',
-    enrolledCourses: extraOptions.enrolledCourses || [],
-    registeredDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
-  };
-
-  await setDoc(doc(db, 'users', user.uid), userProfile, { merge: true });
-
-  // Add activity log
-  await addActivity({
-    type: 'registration',
-    userId: user.uid,
-    userEmail: userProfile.email,
-    user: name.trim(),
-    text: `${name.trim()} registered as student (${initialStatus}).`,
-    time: 'Just now',
-    icon: 'person_add'
-  });
-
-  // If registering as pending student, sign out immediately so they wait for admin approval
-  if (!isAdmin && !extraOptions.autoLogin) {
-    await signOut(auth);
-  }
-
-  return userProfile;
 }
 
 export const SESSION_IDLE_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes idle timeout
@@ -468,6 +585,12 @@ export function subscribeToAuthState(callback) {
       return;
     }
     try {
+      await waitForActiveAuthFlows();
+      if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+        callback(null);
+        return;
+      }
+
       // Check if session has expired due to inactivity
       if (isSessionExpired()) {
         await signOut(auth);
@@ -485,22 +608,36 @@ export function subscribeToAuthState(callback) {
 
       const userDocRef = doc(db, 'users', user.uid);
       const userSnapshot = await getDoc(userDocRef);
-      if (userSnapshot.exists()) {
-        const data = userSnapshot.data();
-        if (!data.isAdmin && (data.status === 'Pending' || data.verified === false || data.status === 'Revoked' || data.status === 'Suspended' || data.status === 'Deleted' || data.isBlocked === true)) {
+      let userData = userSnapshot.exists() ? userSnapshot.data() : null;
+
+      // Fallback lookup by email if UID doc wasn't created yet (e.g. admin-added student)
+      if (!userData && user.email) {
+        const matchedDocs = await findUserDocsByEmail(user.email);
+        if (matchedDocs.length > 0) {
+          userData = matchedDocs.reduce((acc, d) => mergeStudentRecords(acc, { id: d.id, ...d.data() }), null);
+          if (userData) {
+            await setDoc(userDocRef, { ...userData, id: user.uid, uid: user.uid, updatedAt: serverTimestamp() }, { merge: true });
+          }
+        }
+      }
+
+      if (userData) {
+        if (!userData.isAdmin && (userData.status === 'Pending' || userData.verified === false || userData.status === 'Revoked' || userData.status === 'Suspended' || userData.status === 'Deleted' || userData.isBlocked === true)) {
           await signOut(auth);
           callback(null);
           return;
         }
         markUserActive();
-        callback({ uid: user.uid, ...data });
+        callback({ ...userData, id: user.uid, uid: user.uid });
       } else {
-        const isAdmin = user.email?.toLowerCase().includes('admin') || user.email?.toLowerCase() === 'admin@iimaspirant.in';
+        const isAdmin = isConfiguredSuperAdminEmail(user.email);
         if (isAdmin) {
           const defaultAdminProfile = {
+            id: user.uid,
             uid: user.uid,
             email: user.email,
             username: user.displayName || user.email?.split('@')[0] || 'Admin',
+            name: user.displayName || user.email?.split('@')[0] || 'Admin',
             role: 'admin',
             isAdmin: true,
             status: 'Active',
@@ -607,25 +744,27 @@ export async function fetchStudents() {
     if (!snapshot.empty) {
       snapshot.docs.forEach(d => {
         const data = d.data();
-        const initials = (data.username || data.name || 'ST').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
+        const initials = (data.username || data.name || 'ST').split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
         const email = (data.email || '').toLowerCase().trim();
         const studentObj = {
+          ...data,
           id: d.id,
           uid: data.uid || d.id,
           name: data.username || data.name || (email ? email.split('@')[0] : 'Aspirant'),
           username: data.username || data.name || (email ? email.split('@')[0] : 'Aspirant'),
-          email: data.email,
+          email: email || data.email,
           avatarInitials: initials,
           targetExam: data.targetExam || 'CAT 2026',
-          enrolledCourses: data.enrolledCourses || [],
+          enrolledCourses: Array.isArray(data.enrolledCourses) ? data.enrolledCourses : [],
+          enrolledMocks: Array.isArray(data.enrolledMocks) ? data.enrolledMocks : [],
           status: data.status || (data.verified ? 'Active' : 'Pending'),
           verified: Boolean(data.verified || data.status === 'Active'),
           isBlocked: Boolean(data.isBlocked || data.status === 'Revoked' || data.status === 'Suspended'),
           isAdmin: Boolean(data.isAdmin),
-          registeredDate: data.registeredDate || 'Recent',
-          ...data
+          registeredDate: data.registeredDate || 'Recent'
         };
-        studentsMap.set(email || d.id, studentObj);
+        const mapKey = email || d.id;
+        studentsMap.set(mapKey, mergeStudentRecords(studentsMap.get(mapKey), studentObj));
       });
     }
 
@@ -649,6 +788,7 @@ export async function fetchStudents() {
               avatarInitials: initials,
               targetExam: 'CAT 2026',
               enrolledCourses: [],
+              enrolledMocks: [],
               status: 'Revoked',
               verified: false,
               isBlocked: true,
@@ -705,6 +845,7 @@ export async function saveStudentDoc(studentData) {
       avatarInitials: initials,
       targetExam: studentData.targetExam || existingData.targetExam || 'CAT 2026',
       enrolledCourses: studentData.enrolledCourses || existingData.enrolledCourses || [],
+      enrolledMocks: studentData.enrolledMocks || existingData.enrolledMocks || [],
       status: studentData.status || existingData.status || 'Active',
       verified: studentData.status === 'Active' || studentData.verified === true,
       isBlocked: studentData.status === 'Revoked' || studentData.status === 'Suspended',
@@ -835,24 +976,67 @@ export async function approveStudent(studentId, shouldVerify = true) {
   }
 }
 
-export async function makeStudentAdmin(studentEmail) {
+export async function makeStudentAdmin(studentEmail, shouldMakeAdmin = true) {
   try {
+    const cleanEmail = String(studentEmail || '').trim().toLowerCase();
+    if (!cleanEmail) throw new Error('Email is required');
     const q = collection(db, 'users');
     const snapshot = await getDocs(q);
-    const targetDoc = snapshot.docs.find(d => 
-      d.data().email?.toLowerCase() === studentEmail.toLowerCase() ||
+    const matchingDocs = snapshot.docs.filter(d =>
+      d.data().email?.toLowerCase().trim() === cleanEmail ||
       d.id === studentEmail
     );
-    if (targetDoc) {
-      await updateDoc(doc(db, 'users', targetDoc.id), {
-        role: 'admin',
-        isAdmin: true
-      });
-    }
+    await Promise.all(
+      matchingDocs.map(d =>
+        updateDoc(doc(db, 'users', d.id), {
+          role: shouldMakeAdmin ? 'admin' : 'student',
+          isAdmin: Boolean(shouldMakeAdmin),
+          updatedAt: serverTimestamp()
+        })
+      )
+    );
   } catch (err) {
     console.error('Failed to update admin role in Firestore:', err);
     throw err;
   }
+}
+
+export async function deleteOwnAccount(password = '') {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('You must be signed in to delete your account.');
+  }
+
+  const providerIds = (user.providerData || []).map(p => p.providerId);
+  if (providerIds.includes('password')) {
+    if (!password) {
+      throw new Error('Please enter your current password to confirm account deletion.');
+    }
+    const credential = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credential);
+  } else if (providerIds.includes('google.com')) {
+    const provider = new GoogleAuthProvider();
+    await reauthenticateWithPopup(user, provider);
+  }
+
+  const userEmail = user.email ? user.email.toLowerCase().trim() : '';
+  const uid = user.uid;
+
+  // Delete Firestore user profile documents while authenticated
+  try {
+    await deleteDoc(doc(db, 'users', uid));
+  } catch (e) {}
+
+  if (userEmail) {
+    try {
+      const matched = await findUserDocsByEmail(userEmail);
+      await Promise.all(matched.map(d => deleteDoc(doc(db, 'users', d.id))));
+    } catch (e) {}
+  }
+
+  // Delete Firebase Auth account and clear client session state
+  await deleteUser(user);
+  await logoutUser();
 }
 
 export async function deleteStudentDoc(studentId) {
@@ -900,31 +1084,63 @@ export async function deleteStudentDoc(studentId) {
   }
 }
 
+async function updateStudentFields(studentId, fields) {
+  const idStr = String(studentId || '').trim();
+  const matchedEmails = new Set(idStr.includes('@') ? [idStr.toLowerCase()] : []);
+
+  const studentRef = doc(db, 'users', idStr);
+  const snap = await getDoc(studentRef);
+  if (snap.exists()) {
+    const snapEmail = snap.data()?.email?.toLowerCase().trim();
+    if (snapEmail) matchedEmails.add(snapEmail);
+  }
+
+  // Update all matching documents in 'users' so placeholder IDs and UID docs stay in sync
+  const snapshot = await getDocs(collection(db, 'users'));
+  const updates = snapshot.docs
+    .filter(d => {
+      const data = d.data();
+      const docEmail = data.email?.toLowerCase().trim();
+      return (
+        d.id === idStr ||
+        data.id === idStr ||
+        data.uid === idStr ||
+        (docEmail && matchedEmails.has(docEmail))
+      );
+    })
+    .map(d =>
+      updateDoc(doc(db, 'users', d.id), {
+        ...fields,
+        updatedAt: serverTimestamp()
+      })
+    );
+
+  await Promise.all(updates);
+}
+
 export async function updateStudentCourses(studentId, courseTitles) {
   try {
-    const studentRef = doc(db, 'users', String(studentId));
-    const snap = await getDoc(studentRef);
-    if (snap.exists()) {
-      await updateDoc(studentRef, {
-        enrolledCourses: courseTitles
-      });
-      return;
-    }
-
-    // Fallback search by email
-    const q = collection(db, 'users');
-    const snapshot = await getDocs(q);
-    const targetDoc = snapshot.docs.find(d => 
-      d.id === studentId || 
-      d.data().email?.toLowerCase() === String(studentId).toLowerCase()
-    );
-    if (targetDoc) {
-      await updateDoc(doc(db, 'users', targetDoc.id), {
-        enrolledCourses: courseTitles
-      });
-    }
+    await updateStudentFields(studentId, { enrolledCourses: courseTitles });
   } catch (err) {
     console.error('Failed to update student courses in Firestore:', err);
+    throw err;
+  }
+}
+
+export async function updateStudentMocks(studentId, mockIds) {
+  try {
+    await updateStudentFields(studentId, { enrolledMocks: mockIds });
+  } catch (err) {
+    console.error('Failed to update student mocks in Firestore:', err);
+    throw err;
+  }
+}
+
+export async function updateStudentAccess(studentId, { enrolledCourses, enrolledMocks }) {
+  try {
+    await updateStudentFields(studentId, { enrolledCourses, enrolledMocks });
+  } catch (err) {
+    console.error('Failed to update student access in Firestore:', err);
     throw err;
   }
 }
@@ -1045,7 +1261,7 @@ export async function fetchLeaderboard() {
 
         const studentName = userProfile.username || userProfile.name || latestAttempt.studentName || latestAttempt.user || 'Aspirant';
         const targetCohort = userProfile.targetExam || latestAttempt.targetExam || 'CAT 2026';
-        const isUserAdmin = Boolean(userProfile.isAdmin || userProfile.role === 'admin' || studentEmail.includes('admin'));
+        const isUserAdmin = Boolean(userProfile.isAdmin || userProfile.role === 'admin' || isConfiguredSuperAdminEmail(studentEmail));
 
         const benchmarkTitle = totalAttempts > 1
           ? `${latestAttempt.testTitle || 'Mock Test'} (+${totalAttempts - 1} more)`

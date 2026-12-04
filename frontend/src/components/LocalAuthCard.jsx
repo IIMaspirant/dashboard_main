@@ -26,7 +26,7 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
       const userProfile = await signInWithGoogle();
       resetForm();
       if (onLocalSignIn) {
-        onLocalSignIn(userProfile.username || 'Aspirant', userProfile.email);
+        onLocalSignIn(userProfile);
       }
       if (setView) {
         setView('dashboard');
@@ -34,7 +34,12 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
     } catch (err) {
       console.error('Google sign-in error:', err);
       if (err.code !== 'auth/popup-closed-by-user') {
-        setError(err.message || 'Google sign-in failed. Please try again.');
+        const isSafeAppMsg = !err.code && err.message && (
+          err.message.includes('pending') ||
+          err.message.includes('revoked') ||
+          err.message.includes('submitted')
+        );
+        setError(isSafeAppMsg ? err.message : 'Google sign-in failed. Please try again or contact support.');
       }
     } finally {
       setLoading(false);
@@ -49,12 +54,10 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
 
     try {
       const userProfile = await loginUser(email, password);
-      const userEmail = userProfile.email || email;
-      const userName = userProfile.username || 'Aspirant';
       resetForm();
 
       if (onLocalSignIn) {
-        onLocalSignIn(userName, userEmail);
+        onLocalSignIn(userProfile);
       }
 
       if (setView) {
@@ -94,29 +97,38 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
 
     setLoading(true);
     try {
-      await registerUser(name, email, password, { 
+      const userProfile = await registerUser(name, email, password, { 
         status: 'Pending', 
         verified: false,
         autoLogin: false 
       });
 
-      // Clear sensitive fields and switch to sign in mode with clean guidance
-      const registeredEmail = email.trim();
-      setPassword('');
-      setName('');
+      resetForm();
+
+      // If admin pre-approved this account (or admin email), sign directly into dashboard
+      if (userProfile?.isAdmin || (userProfile?.verified && userProfile?.status === 'Active')) {
+        if (onLocalSignIn) onLocalSignIn(userProfile);
+        if (setView) setView('dashboard');
+        return;
+      }
+
+      // Switch to sign in mode with pending approval guidance
+      const registeredEmail = userProfile?.email || email.trim();
       setIsSignUp(false);
 
       setMessage(
-        `Registration submitted successfully for ${registeredEmail}! Your account is currently pending administrator approval. Please remember your login credentials. Once an administrator approves your access in the Student Directory, you will be able to sign in immediately.`
+        `Registration submitted for ${registeredEmail}. Check your inbox to verify your email address. Your account also requires administrator approval in the Student Directory before your first sign-in.`
       );
     } catch (err) {
       console.error('Registration error:', err);
-      let errMsg = err.message || 'Registration failed.';
+      let errMsg = 'Registration failed. Please verify your details and try again.';
       if (err.code === 'auth/email-already-in-use') {
         errMsg = 'This email address is already registered. Please sign in with your password.';
         setIsSignUp(false);
       } else if (err.code === 'auth/weak-password') {
         errMsg = 'Password should be at least 6 characters.';
+      } else if (!err.code && err.message && err.message.includes('restricted')) {
+        errMsg = err.message;
       }
       setError(errMsg);
     } finally {
@@ -125,17 +137,25 @@ export default function LocalAuthCard({ onLocalSignIn, setView }) {
   };
 
   const handleForgotPassword = async () => {
-    if (!email || !email.includes('@')) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
       setError('Please enter your email address above to receive a password reset link.');
       return;
     }
     setError('');
     setLoading(true);
     try {
-      await resetUserPassword(email);
-      setMessage(`Password reset link sent to ${email}. Please check your inbox.`);
+      await resetUserPassword(cleanEmail);
+      setMessage(`If an account exists for ${cleanEmail}, a password reset link has been sent. Please check your inbox and spam folder.`);
     } catch (err) {
-      setError(err.message || 'Failed to send password reset email.');
+      if (err.code === 'auth/user-not-found') {
+        // Non-enumerating response: avoid leaking whether an email is registered
+        setMessage(`If an account exists for ${cleanEmail}, a password reset link has been sent. Please check your inbox and spam folder.`);
+      } else if (err.code === 'auth/too-many-requests') {
+        setError('Too many reset requests. Please wait a few minutes before trying again.');
+      } else {
+        setError('Unable to process password reset right now. Please try again later.');
+      }
     } finally {
       setLoading(false);
     }

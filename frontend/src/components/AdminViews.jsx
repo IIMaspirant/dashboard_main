@@ -9,6 +9,8 @@ import {
   approveStudent,
   deleteStudentDoc,
   updateStudentCourses,
+  updateStudentMocks,
+  updateStudentAccess,
   fetchCounter,
   updateCounter,
   saveCourse,
@@ -18,7 +20,10 @@ import {
 } from '../services/firebaseService';
 import {
   formatActivityTimestamp,
-  filterActivitiesPerPerson
+  filterActivitiesPerPerson,
+  isMockGranted,
+  sanitizeExternalUrl,
+  escapeCsvCell
 } from '../utils/adminUtils';
 
 export default function AdminViews({
@@ -70,6 +75,9 @@ export default function AdminViews({
   const [activeEditSectionIdx, setActiveEditSectionIdx] = useState(null);
 
   // Mock Test Builder State
+  const mockConfiguratorRef = useRef(null);
+  const [editingMock, setEditingMock] = useState(null);
+  const [editingQuestionId, setEditingQuestionId] = useState(null);
   const [mockTitle, setMockTitle] = useState("CAT Mock Test 2026 - Batch Beta");
   const [mockPass, setMockPass] = useState("85");
   const [mockDifficulty, setMockDifficulty] = useState("HARD");
@@ -101,15 +109,18 @@ export default function AdminViews({
 
   // Student Manager search state
   const [searchStudent, setSearchStudent] = useState("");
+  const [studentsSyncing, setStudentsSyncing] = useState(false);
   const [showAddStudentModal, setShowAddStudentModal] = useState(false);
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentEmail, setNewStudentEmail] = useState("");
   const [newStudentTarget, setNewStudentTarget] = useState("CAT 2026");
   const [newStudentStatus, setNewStudentStatus] = useState("Active");
 
-  // Student Course Assignment State
+  // Student Course & Mock Assignment State
   const [managingStudentCourses, setManagingStudentCourses] = useState(null);
+  const [accessModalTab, setAccessModalTab] = useState("courses");
   const [selectedCoursesForStudent, setSelectedCoursesForStudent] = useState([]);
+  const [selectedMocksForStudent, setSelectedMocksForStudent] = useState([]);
   const [isSavingCourses, setIsSavingCourses] = useState(false);
 
   // Calendar & Alumni Events State
@@ -163,19 +174,42 @@ export default function AdminViews({
     fetchAdminEvents();
   }, []);
 
+  const handleRefreshStudents = async () => {
+    setStudentsSyncing(true);
+    try {
+      const freshStudents = await fetchStudents();
+      if (Array.isArray(freshStudents)) setStudents(freshStudents);
+    } catch (err) {
+      console.warn("Failed to sync students from Firestore:", err);
+    } finally {
+      setStudentsSyncing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (view === "admin-students" || view === "admin-dashboard") {
+      handleRefreshStudents();
+    }
+  }, [view]);
+
   const handleCreateEvent = async (e) => {
     e.preventDefault();
-    if (!newEventTitle || !newEventDate || isSubmittingEventRef.current) return;
+    if (!newEventTitle.trim() || !newEventDate || isSubmittingEventRef.current) return;
+    const safeLink = newEventLink.trim() ? sanitizeExternalUrl(newEventLink.trim()) : '';
+    if (newEventLink.trim() && !safeLink) {
+      alert('Please enter a valid http:// or https:// URL.');
+      return;
+    }
     isSubmittingEventRef.current = true;
     try {
       await saveEventDoc({
-        title: newEventTitle,
+        title: newEventTitle.trim(),
         type: newEventType,
         date: newEventDate,
         time: newEventTime,
         category: newEventCategory,
         description: newEventDesc,
-        meetLink: newEventLink,
+        meetLink: safeLink || '',
         speaker: { name: newEventAdvisory, role: "Official Advisory" }
       });
       setShowAddEventModal(false);
@@ -193,18 +227,23 @@ export default function AdminViews({
 
   const handleCreateAlumniMeet = async (e) => {
     e.preventDefault();
-    if (!newAlumniTitle || !newAlumniDate || !newAlumniSpeakerName || isSubmittingAlumniRef.current) return;
+    if (!newAlumniTitle.trim() || !newAlumniDate || !newAlumniSpeakerName.trim() || isSubmittingAlumniRef.current) return;
+    const safeLink = newAlumniLink.trim() ? sanitizeExternalUrl(newAlumniLink.trim()) : '';
+    if (newAlumniLink.trim() && !safeLink) {
+      alert('Please enter a valid http:// or https:// meeting URL.');
+      return;
+    }
     isSubmittingAlumniRef.current = true;
     try {
       const initials = newAlumniSpeakerName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
       await saveEventDoc({
-        title: newAlumniTitle,
+        title: newAlumniTitle.trim(),
         type: "alumni",
         date: newAlumniDate,
         time: newAlumniTime,
         category: newAlumniCategory,
         description: newAlumniDesc,
-        meetLink: newAlumniLink,
+        meetLink: safeLink || '',
         speaker: {
           name: newAlumniSpeakerName,
           role: newAlumniSpeakerRole,
@@ -237,13 +276,16 @@ export default function AdminViews({
     }
   };
 
-  const handlePromoteAdmin = async (email, makeAdmin) => {
+  const handlePromoteAdmin = async (email, makeAdmin = true) => {
     if (!email) return;
     setAdminRoleLoading(true);
     setAdminRoleFeedback(null);
     try {
-      await makeStudentAdmin(email);
-      setAdminRoleFeedback({ type: "success", text: `Updated admin role for ${email}` });
+      await makeStudentAdmin(email, Boolean(makeAdmin));
+      setAdminRoleFeedback({
+        type: "success",
+        text: `${makeAdmin ? "Granted" : "Revoked"} admin role for ${email}`
+      });
       setAdminEmailInput("");
       const freshStudents = await fetchStudents();
       if (Array.isArray(freshStudents)) setStudents(freshStudents);
@@ -372,9 +414,238 @@ export default function AdminViews({
     setShowAddModal(false);
   };
 
-  const handleCreateMock = () => {
-    if (!mockTitle) {
+  const normalizeMockSectionName = (sectionName) => {
+    if (sectionName === "Verbal Ability" || sectionName === "VARC" || sectionName === "Verbal") return "Verbal Ability";
+    if (sectionName === "LR DI" || sectionName === "DILR" || sectionName === "LRDI" || sectionName === "Logical Reasoning") return "LR DI";
+    if (sectionName === "Quant" || sectionName === "QA" || sectionName === "Quantitative Ability") return "Quant";
+    return "Verbal Ability";
+  };
+
+  const resetQuestionEditor = (preserveAttachments = false) => {
+    setEditingQuestionId(null);
+    setNewQPrompt("");
+    setOptA("");
+    setOptB("");
+    setOptC("");
+    setOptD("");
+    setCorrectKey("A");
+    setNewQExplanation("");
+    if (!preserveAttachments || !keepPassageForNext) {
+      setHasPassage(false);
+      setNewQPassageTitle("");
+      setNewQPassage("");
+    }
+    if (!preserveAttachments || !keepImageForNext) {
+      setHasImage(false);
+      setNewQImage("");
+    }
+  };
+
+  const handleCancelEditMock = () => {
+    setEditingMock(null);
+    setMockTitle("CAT Mock Test 2026 - Batch Beta");
+    setMockDifficulty("HARD");
+    setVarcTimeLimit("40");
+    setLrdiTimeLimit("40");
+    setQuantTimeLimit("40");
+    setPosMarks("3");
+    setNegMarks("1");
+    setBuilderSection("Verbal Ability");
+    setActiveBuilderTab("Verbal Ability");
+    setQuestionsList([]);
+    resetQuestionEditor(false);
+  };
+
+  const handleStartEditMock = (mock) => {
+    if (!mock) return;
+    setEditingMock(mock);
+    setMockTitle(mock.title || "");
+
+    const resolvedDifficulty = ["HARD", "MEDIUM", "ELITE"].includes(mock.difficulty)
+      ? mock.difficulty
+      : (["HARD", "MEDIUM", "ELITE"].includes(mock.tag) ? mock.tag : "HARD");
+    setMockDifficulty(resolvedDifficulty);
+
+    const sections = Array.isArray(mock.sections) && mock.sections.length > 0 ? mock.sections : [];
+    const varcSec = sections.find(s => normalizeMockSectionName(s.title) === "Verbal Ability");
+    const lrdiSec = sections.find(s => normalizeMockSectionName(s.title) === "LR DI");
+    const quantSec = sections.find(s => normalizeMockSectionName(s.title) === "Quant");
+
+    setVarcTimeLimit(String(varcSec?.timeLimitMinutes || 40));
+    setLrdiTimeLimit(String(lrdiSec?.timeLimitMinutes || 40));
+    setQuantTimeLimit(String(quantSec?.timeLimitMinutes || 40));
+
+    const refSec = varcSec || lrdiSec || quantSec || sections[0];
+    setPosMarks(String(refSec?.positiveMarks ?? 3));
+    setNegMarks(String(refSec?.negativeMarks ?? 1));
+
+    const loadedQuestions = [];
+    const pushNormalizedQuestion = (q, fallbackSection, idx) => {
+      const normalizedSection = normalizeMockSectionName(q.section || fallbackSection);
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const getOpt = (key, fallbackIdx) => opts.find(o => o.key === key)?.text ?? opts[fallbackIdx]?.text ?? "";
+      loadedQuestions.push({
+        ...q,
+        id: q.id || `q-edit-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        section: normalizedSection,
+        prompt: q.prompt || "",
+        options: [
+          { key: "A", text: getOpt("A", 0) },
+          { key: "B", text: getOpt("B", 1) },
+          { key: "C", text: getOpt("C", 2) },
+          { key: "D", text: getOpt("D", 3) }
+        ],
+        correctKey: q.correctKey || "A",
+        marks: q.marks || `+${refSec?.positiveMarks ?? 3} / -${refSec?.negativeMarks ?? 1}`,
+        explanation: q.explanation || "",
+        passageTitle: q.passageTitle || "",
+        passage: q.passage || "",
+        hasPassage: Boolean(q.hasPassage || q.passage || q.passageTitle),
+        image: q.image || q.imageUrl || "",
+        imageUrl: q.imageUrl || q.image || "",
+        hasImage: Boolean(q.hasImage || q.image || q.imageUrl)
+      });
+    };
+
+    if (sections.length > 0) {
+      sections.forEach(sec => {
+        (sec.questions || []).forEach((q, idx) => pushNormalizedQuestion(q, sec.title, idx));
+      });
+    } else if (Array.isArray(mock.questions)) {
+      mock.questions.forEach((q, idx) => pushNormalizedQuestion(q, q.section || "Verbal Ability", idx));
+    }
+
+    setQuestionsList(loadedQuestions);
+    const firstSecWithQuestions = loadedQuestions[0]?.section || "Verbal Ability";
+    setActiveBuilderTab(firstSecWithQuestions);
+    setBuilderSection(firstSecWithQuestions);
+    resetQuestionEditor(false);
+
+    if (mockConfiguratorRef.current) {
+      mockConfiguratorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleStartEditQuestion = (q) => {
+    if (!q) return;
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const getOpt = (key, fallbackIdx) => opts.find(o => o.key === key)?.text ?? opts[fallbackIdx]?.text ?? "";
+    const normalizedSection = normalizeMockSectionName(q.section);
+
+    setEditingQuestionId(q.id);
+    setBuilderSection(normalizedSection);
+    setActiveBuilderTab(normalizedSection);
+    setNewQPrompt(q.prompt || "");
+    setOptA(getOpt("A", 0));
+    setOptB(getOpt("B", 1));
+    setOptC(getOpt("C", 2));
+    setOptD(getOpt("D", 3));
+    setCorrectKey(q.correctKey || "A");
+    setNewQExplanation(q.explanation || "");
+
+    const hasP = Boolean(q.passage || q.passageTitle);
+    setHasPassage(hasP);
+    setNewQPassageTitle(q.passageTitle || "");
+    setNewQPassage(q.passage || "");
+
+    const imgSrc = q.image || q.imageUrl || "";
+    const hasI = Boolean(imgSrc);
+    setHasImage(hasI);
+    setNewQImage(imgSrc);
+  };
+
+  const handleCreateMock = async () => {
+    if (!mockTitle.trim()) {
       alert("Please enter a mock title!");
+      return;
+    }
+
+    const varcQs = [];
+    const lrdiQs = [];
+    const quantQs = [];
+    questionsList.forEach(q => {
+      const normalized = normalizeMockSectionName(q.section);
+      if (normalized === "Verbal Ability") varcQs.push({ ...q, number: varcQs.length + 1, section: "Verbal Ability" });
+      else if (normalized === "LR DI") lrdiQs.push({ ...q, number: lrdiQs.length + 1, section: "LR DI" });
+      else quantQs.push({ ...q, number: quantQs.length + 1, section: "Quant" });
+    });
+
+    const vTime = Number(varcTimeLimit) || 40;
+    const lTime = Number(lrdiTimeLimit) || 40;
+    const qTime = Number(quantTimeLimit) || 40;
+    const positiveMarksNum = Number(posMarks) || 3;
+    const negativeMarksNum = Number(negMarks) || 1;
+
+    if (editingMock) {
+      if (varcQs.length + lrdiQs.length + quantQs.length === 0) {
+        alert("Please include at least 1 question before saving changes to this mock test.");
+        return;
+      }
+
+      const existingSections = Array.isArray(editingMock.sections) ? editingMock.sections : [];
+      const findSecId = (targetTitle, fallbackId) =>
+        existingSections.find(s => normalizeMockSectionName(s.title) === targetTitle)?.id || fallbackId;
+
+      const updatedSections = [
+        {
+          id: findSecId("Verbal Ability", `sec-varc-${Date.now()}`),
+          title: "Verbal Ability",
+          timeLimitMinutes: vTime,
+          positiveMarks: positiveMarksNum,
+          negativeMarks: negativeMarksNum,
+          questions: varcQs
+        },
+        {
+          id: findSecId("LR DI", `sec-lrdi-${Date.now()}`),
+          title: "LR DI",
+          timeLimitMinutes: lTime,
+          positiveMarks: positiveMarksNum,
+          negativeMarks: negativeMarksNum,
+          questions: lrdiQs
+        },
+        {
+          id: findSecId("Quant", `sec-qa-${Date.now()}`),
+          title: "Quant",
+          timeLimitMinutes: qTime,
+          positiveMarks: positiveMarksNum,
+          negativeMarks: negativeMarksNum,
+          questions: quantQs
+        }
+      ].filter(sec => sec.questions.length > 0);
+
+      const allQuestions = updatedSections.flatMap(sec => sec.questions);
+      const totalDuration = updatedSections.reduce((sum, sec) => sum + (Number(sec.timeLimitMinutes) || 40), 0);
+      const preserveCustomTag = editingMock.tag && !["HARD", "MEDIUM", "ELITE"].includes(editingMock.tag);
+
+      const updatedMockItem = {
+        ...editingMock,
+        title: mockTitle.trim(),
+        questionsCount: allQuestions.length,
+        durationMinutes: totalDuration,
+        difficulty: mockDifficulty,
+        tag: preserveCustomTag ? editingMock.tag : mockDifficulty,
+        sections: updatedSections,
+        questions: allQuestions
+      };
+
+      setMocks(prev => prev.map(m => String(m.id) === String(updatedMockItem.id) ? updatedMockItem : m));
+      try {
+        await saveMock(updatedMockItem);
+      } catch (err) {
+        console.error("Failed to save updated mock to Firestore:", err);
+      }
+
+      const newActItem = {
+        user: "Admin",
+        text: `Updated Mock "${updatedMockItem.title}" (${allQuestions.length} Qs)`,
+        time: "Just Now",
+        icon: "edit_note"
+      };
+      setActivities(prev => [newActItem, ...prev]);
+      addActivity(newActItem);
+
+      alert(`Successfully updated mock test "${updatedMockItem.title}"!`);
+      handleCancelEditMock();
       return;
     }
 
@@ -447,25 +718,7 @@ export default function AdminViews({
       }
     ];
 
-    const isVarc = (s) => s === "Verbal Ability" || s === "VARC" || s === "Verbal";
-    const isLrdi = (s) => s === "LR DI" || s === "DILR" || s === "LRDI" || s === "Logical Reasoning";
-    const isQuant = (s) => s === "Quant" || s === "QA" || s === "Quantitative Ability";
-
-    const varcQs = [];
-    const lrdiQs = [];
-    const quantQs = [];
-    questionsList.forEach(q => {
-      if (isVarc(q.section)) varcQs.push({ ...q, number: varcQs.length + 1, section: "Verbal Ability" });
-      else if (isLrdi(q.section)) lrdiQs.push({ ...q, number: lrdiQs.length + 1, section: "LR DI" });
-      else if (isQuant(q.section)) quantQs.push({ ...q, number: quantQs.length + 1, section: "Quant" });
-      else varcQs.push({ ...q, number: varcQs.length + 1, section: "Verbal Ability" });
-    });
-
-    const vTime = Number(varcTimeLimit) || 40;
-    const lTime = Number(lrdiTimeLimit) || 40;
-    const qTime = Number(quantTimeLimit) || 40;
     const totalDuration = vTime + lTime + qTime;
-
     const finalVarc = varcQs.length > 0 ? varcQs : defaultVarc;
     const finalLrdi = lrdiQs.length > 0 ? lrdiQs : defaultLrdi;
     const finalQuant = quantQs.length > 0 ? quantQs : defaultQuant;
@@ -476,33 +729,34 @@ export default function AdminViews({
         id: `sec-varc-${Date.now()}`,
         title: "Verbal Ability",
         timeLimitMinutes: vTime,
-        positiveMarks: Number(posMarks) || 3,
-        negativeMarks: Number(negMarks) || 1,
+        positiveMarks: positiveMarksNum,
+        negativeMarks: negativeMarksNum,
         questions: finalVarc
       },
       {
         id: `sec-lrdi-${Date.now()}`,
         title: "LR DI",
         timeLimitMinutes: lTime,
-        positiveMarks: Number(posMarks) || 3,
-        negativeMarks: Number(negMarks) || 1,
+        positiveMarks: positiveMarksNum,
+        negativeMarks: negativeMarksNum,
         questions: finalLrdi
       },
       {
         id: `sec-qa-${Date.now()}`,
         title: "Quant",
         timeLimitMinutes: qTime,
-        positiveMarks: Number(posMarks) || 3,
-        negativeMarks: Number(negMarks) || 1,
+        positiveMarks: positiveMarksNum,
+        negativeMarks: negativeMarksNum,
         questions: finalQuant
       }
     ];
 
     const newMockItem = {
       id: `MOCK-${Date.now()}`,
-      title: mockTitle,
+      title: mockTitle.trim(),
       questionsCount: totalQCount,
       durationMinutes: totalDuration,
+      difficulty: mockDifficulty,
       tag: mockDifficulty,
       status: "Active",
       attempts: "0",
@@ -546,6 +800,9 @@ export default function AdminViews({
 
   const handleDeleteQuestionFromBuilder = (id) => {
     setQuestionsList(questionsList.filter(q => q.id !== id));
+    if (editingQuestionId === id) {
+      resetQuestionEditor(false);
+    }
   };
 
   const handleAddQuestionToBuilder = () => {
@@ -553,8 +810,8 @@ export default function AdminViews({
       alert("Please fill in prompt and all 4 options!");
       return;
     }
-    const newQ = {
-      id: `q-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    const builtQuestion = {
+      id: editingQuestionId || `q-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       section: builderSection,
       prompt: newQPrompt,
       options: [
@@ -575,24 +832,13 @@ export default function AdminViews({
       image: hasImage ? newQImage : "",
       imageUrl: hasImage ? newQImage : ""
     };
-    setQuestionsList([...questionsList, newQ]);
-    
-    // reset question fields
-    setNewQPrompt("");
-    setOptA("");
-    setOptB("");
-    setOptC("");
-    setOptD("");
-    setNewQExplanation("");
 
-    if (!keepPassageForNext) {
-      setHasPassage(false);
-      setNewQPassageTitle("");
-      setNewQPassage("");
-    }
-    if (!keepImageForNext) {
-      setHasImage(false);
-      setNewQImage("");
+    if (editingQuestionId) {
+      setQuestionsList(prev => prev.map(q => q.id === editingQuestionId ? { ...q, ...builtQuestion } : q));
+      resetQuestionEditor(false);
+    } else {
+      setQuestionsList(prev => [...prev, builtQuestion]);
+      resetQuestionEditor(true);
     }
   };
 
@@ -736,9 +982,20 @@ export default function AdminViews({
     }
   };
 
-  const handleOpenManageCourses = (student) => {
+  const resolveMockTitle = (mockKey) => {
+    const matched = (mocks || []).find(
+      m => String(m.id) === String(mockKey) || m.title?.toLowerCase() === String(mockKey || '').toLowerCase()
+    );
+    return matched?.title || mockKey;
+  };
+
+  const isMockSelected = (selectedList, mock) => isMockGranted(mock, selectedList);
+
+  const handleOpenManageCourses = (student, initialTab = "courses") => {
     setManagingStudentCourses(student);
+    setAccessModalTab(initialTab);
     setSelectedCoursesForStudent([...(student.enrolledCourses || [])]);
+    setSelectedMocksForStudent([...(student.enrolledMocks || [])]);
   };
 
   const handleToggleCourseForStudent = (courseTitle) => {
@@ -747,6 +1004,17 @@ export default function AdminViews({
         ? prev.filter(c => c !== courseTitle)
         : [...prev, courseTitle]
     );
+  };
+
+  const handleToggleMockForStudent = (mock) => {
+    const mockId = String(mock.id);
+    setSelectedMocksForStudent(prev => {
+      const exists = isMockSelected(prev, mock);
+      if (exists) {
+        return prev.filter(val => String(val) !== mockId && String(val).toLowerCase() !== (mock.title || '').toLowerCase());
+      }
+      return [...prev, mockId];
+    });
   };
 
   const handleQuickRemoveCourse = async (student, courseTitle) => {
@@ -775,6 +1043,31 @@ export default function AdminViews({
     }
   };
 
+  const handleQuickRemoveMock = async (student, mockKey) => {
+    const updatedMocks = (student.enrolledMocks || []).filter(m => String(m) !== String(mockKey));
+    const studentId = student.id || student.uid || student.email;
+
+    setStudents(prev => prev.map(s => 
+      (s.id === student.id || s.email === student.email)
+        ? { ...s, enrolledMocks: updatedMocks }
+        : s
+    ));
+
+    try {
+      await updateStudentMocks(studentId, updatedMocks);
+      const newAct = {
+        user: "Admin",
+        text: `Revoked mock test "${resolveMockTitle(mockKey)}" from student ${student.name}`,
+        time: "Just Now",
+        icon: "cancel"
+      };
+      setActivities([newAct, ...activities]);
+      addActivity(newAct);
+    } catch (err) {
+      console.error('Failed to update student mocks:', err);
+    }
+  };
+
   const handleSaveStudentCourses = async () => {
     if (!managingStudentCourses) return;
     setIsSavingCourses(true);
@@ -784,28 +1077,30 @@ export default function AdminViews({
     // Optimistic UI update
     setStudents(prev => prev.map(s => 
       (s.id === student.id || s.email === student.email)
-        ? { ...s, enrolledCourses: selectedCoursesForStudent }
+        ? { ...s, enrolledCourses: selectedCoursesForStudent, enrolledMocks: selectedMocksForStudent }
         : s
     ));
 
     try {
-      await updateStudentCourses(studentId, selectedCoursesForStudent);
-      const summary = selectedCoursesForStudent.length > 0 
-        ? `${selectedCoursesForStudent.length} course(s)` 
-        : "no courses (revoked all)";
+      await updateStudentAccess(studentId, {
+        enrolledCourses: selectedCoursesForStudent,
+        enrolledMocks: selectedMocksForStudent
+      });
+      const courseSummary = `${selectedCoursesForStudent.length} course(s)`;
+      const mockSummary = `${selectedMocksForStudent.length} mock test(s)`;
       const newAct = {
         user: "Admin",
-        text: `Assigned ${summary} to student ${student.name}`,
+        text: `Assigned ${courseSummary} & ${mockSummary} to student ${student.name}`,
         time: "Just Now",
         icon: "school"
       };
       setActivities([newAct, ...activities]);
       addActivity(newAct);
-      alert(`Successfully updated course access for ${student.name}!`);
+      alert(`Successfully updated course & mock test access for ${student.name}!`);
       setManagingStudentCourses(null);
     } catch (err) {
-      console.error('Failed to update student courses in Firestore:', err);
-      alert('Error updating student course assignments');
+      console.error('Failed to update student access in Firestore:', err);
+      alert('Error updating student course & mock assignments');
     } finally {
       setIsSavingCourses(false);
     }
@@ -948,7 +1243,7 @@ export default function AdminViews({
                 </h4>
               </div>
               <p className="text-[9px] uppercase tracking-wider text-gray-400 dark:text-zinc-400 font-mono">
-                No baseline historical attempts. Real-time logging active.
+                Synced from Firestore attempts &amp; activities
               </p>
             </div>
           </div>
@@ -1050,57 +1345,35 @@ export default function AdminViews({
               </div>
             </div>
 
-            {/* Platform Performance metrics */}
+            {/* Real-time Platform Breakdown */}
             <div className="space-y-6">
               <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] p-6 text-black dark:text-white">
                 <h4 className="font-bold text-xs uppercase tracking-widest border-b border-black dark:border-white/20 pb-2 mb-4 flex justify-between items-center text-black dark:text-white">
-                  Platform telemetry
-                  <span className="material-symbols-outlined text-[18px]">monitor_heart</span>
+                  Directory Summary
+                  <span className="material-symbols-outlined text-[18px]">monitoring</span>
                 </h4>
-                <div className="space-y-4 text-xs">
-                  <div>
-                    <div className="flex justify-between font-mono mb-1 text-black dark:text-zinc-200">
-                      <span>Server Engine Load</span>
-                      <span className="font-bold">24%</span>
-                    </div>
-                    <div className="w-full bg-gray-100 dark:bg-zinc-800 h-2 border border-black dark:border-white/20">
-                      <div className="bg-black dark:bg-white h-full" style={{ width: '24%' }}></div>
-                    </div>
+                <div className="space-y-3 text-xs font-mono">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-zinc-400">Verified Students:</span>
+                    <span className="font-bold">
+                      {(students || []).filter(s => s.verified || s.status === 'Active').length}
+                    </span>
                   </div>
-                  <div>
-                    <div className="flex justify-between font-mono mb-1 text-black dark:text-zinc-200">
-                      <span>Database Memory Used</span>
-                      <span className="font-bold">68%</span>
-                    </div>
-                    <div className="w-full bg-gray-100 dark:bg-zinc-800 h-2 border border-black dark:border-white/20">
-                      <div className="bg-black dark:bg-white h-full" style={{ width: '68%' }}></div>
-                    </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-zinc-400">Pending Approval:</span>
+                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                      {(students || []).filter(s => !s.verified && s.status === 'Pending').length}
+                    </span>
                   </div>
-                  <div>
-                    <div className="flex justify-between font-mono mb-1 text-black dark:text-zinc-200">
-                      <span>API Delivery Latency</span>
-                      <span className="font-bold">12ms</span>
-                    </div>
-                    <div className="w-full bg-gray-100 dark:bg-zinc-800 h-2 border border-black dark:border-white/20">
-                      <div className="bg-black dark:bg-white h-full" style={{ width: '12%' }}></div>
-                    </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-zinc-400">Published Mock Exams:</span>
+                    <span className="font-bold">{(mocks || []).length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-zinc-400">Scheduled Events:</span>
+                    <span className="font-bold">{(adminEvents || []).length}</span>
                   </div>
                 </div>
-              </div>
-
-              {/* Graphic container */}
-              <div className="border border-black dark:border-white/20 bg-surface-low dark:bg-[#18181b] p-6 text-black dark:text-white">
-                <h4 className="font-bold text-xs uppercase tracking-widest mb-2 text-black dark:text-white">Daily traffic Peak</h4>
-                <div className="h-28 flex items-end justify-between border-b border-black dark:border-white/20 p-2 bg-white dark:bg-zinc-900 font-mono text-[9px]">
-                  <div className="w-4 bg-black dark:bg-white h-[30%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[45%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[40%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[60%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[55%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[85%]"></div>
-                  <div className="w-4 bg-black dark:bg-white h-[75%]"></div>
-                </div>
-                <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-sans mt-2 italic">Student diagnostic activity spiked 14.5% during the 8-10 PM window.</p>
               </div>
             </div>
           </div>
@@ -1155,8 +1428,8 @@ export default function AdminViews({
           </div>
 
           {/* Master Table */}
-          <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-hidden">
-            <table className="w-full text-left">
+          <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-x-auto">
+            <table className="w-full text-left min-w-[780px]">
               <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-xs font-bold uppercase font-mono">
                 <tr>
                   <th className="px-6 py-4">Catalog ID & Title</th>
@@ -1703,12 +1976,131 @@ export default function AdminViews({
       {/* VIEW 3: MOCK TEST BUILDER */}
       {view === "admin-mocks" && (
         <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
-          <div>
-            <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Mock Exam Configurator</h3>
-            <p className="text-xs text-gray-500 dark:text-zinc-400">Design exact CAT/IPMAT computer-based test structures with customized sectional timer bounds.</p>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Mock Exam Configurator</h3>
+              <p className="text-xs text-gray-500 dark:text-zinc-400">Design new CBT mock exams or select any published mock below to edit its settings and questions.</p>
+            </div>
+            {editingMock && (
+              <button
+                type="button"
+                onClick={handleCancelEditMock}
+                className="px-4 py-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-xs font-bold uppercase tracking-wider hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors font-mono cursor-pointer"
+              >
+                + Create New Mock Instead
+              </button>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Published Mocks Directory */}
+          <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-hidden">
+            <div className="px-5 py-3.5 bg-black dark:bg-zinc-900 text-white flex items-center justify-between border-b border-black dark:border-white/20">
+              <span className="text-xs font-bold uppercase tracking-widest font-mono">
+                Published Mock Tests ({(mocks || []).length})
+              </span>
+              <span className="text-[10px] font-mono text-gray-300 dark:text-zinc-400">
+                Click Edit Mock to modify title, timers, marks, or questions
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-gray-200 dark:border-zinc-800 bg-surface-low dark:bg-zinc-900/60 font-mono uppercase text-[10px] text-gray-600 dark:text-zinc-400">
+                  <tr>
+                    <th className="px-5 py-3">Assessment Title & ID</th>
+                    <th className="px-5 py-3 text-center">Questions</th>
+                    <th className="px-5 py-3 text-center">Duration</th>
+                    <th className="px-5 py-3 text-center">Tag / Difficulty</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
+                  {(mocks || []).length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-6 text-center text-gray-400 dark:text-zinc-500 font-mono">
+                        No mock tests published yet. Use the configurator below to publish one.
+                      </td>
+                    </tr>
+                  ) : (
+                    (mocks || []).map((mock) => {
+                      const isEditingThis = editingMock && String(editingMock.id) === String(mock.id);
+                      const qCount = mock.questionsCount || (mock.sections ? mock.sections.reduce((s, sec) => s + (sec.questions?.length || 0), 0) : (mock.questions?.length || 0));
+                      return (
+                        <tr
+                          key={mock.id}
+                          className={isEditingThis ? "bg-amber-50/70 dark:bg-amber-950/30" : "hover:bg-surface-low dark:hover:bg-zinc-800/60"}
+                        >
+                          <td className="px-5 py-3.5">
+                            <p className="font-bold text-black dark:text-white">{mock.title}</p>
+                            <span className="text-[10px] font-mono text-gray-500 dark:text-zinc-400">
+                              {mock.id} {mock.releaseDate ? `• ${mock.releaseDate}` : ""}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-center font-mono font-bold text-black dark:text-white">
+                            {qCount} Qs
+                          </td>
+                          <td className="px-5 py-3.5 text-center font-mono text-black dark:text-zinc-200">
+                            {mock.durationMinutes || 120} min
+                          </td>
+                          <td className="px-5 py-3.5 text-center">
+                            <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-black dark:border-white/20 bg-gray-100 dark:bg-zinc-800 text-black dark:text-white">
+                              {mock.difficulty || mock.tag || "HARD"}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditMock(mock)}
+                              className={`px-3 py-1.5 text-[10px] font-mono font-bold uppercase border transition-colors cursor-pointer ${
+                                isEditingThis
+                                  ? "bg-amber-600 text-white border-amber-600"
+                                  : "border-black dark:border-white/20 bg-black dark:bg-white text-white dark:text-black hover:opacity-85"
+                              }`}
+                            >
+                              {isEditingThis ? "Editing Now" : "Edit Mock"}
+                            </button>
+                            {onSelectMock && (
+                              <button
+                                type="button"
+                                onClick={() => onSelectMock(mock)}
+                                className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase border border-black dark:border-white/20 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                              >
+                                Preview
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {editingMock && (
+            <div
+              ref={mockConfiguratorRef}
+              className="p-4 border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="space-y-0.5">
+                <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                  Editing Existing Mock: {editingMock.title} ({editingMock.id})
+                </p>
+                <p className="text-[11px] text-amber-800 dark:text-amber-200/80">
+                  Modify global timers, marks, or edit/add/remove questions below, then click "Save Mock Changes".
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCancelEditMock}
+                className="px-3 py-1.5 border border-amber-700 text-amber-900 dark:text-amber-200 text-[10px] font-mono font-bold uppercase hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer shrink-0"
+              >
+                Cancel Edit
+              </button>
+            </div>
+          )}
+
+          <div ref={!editingMock ? mockConfiguratorRef : undefined} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left Column: Configuration Settings */}
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 p-6 space-y-4 text-black dark:text-white">
@@ -1822,11 +2214,21 @@ export default function AdminViews({
                     <div className="bg-white h-full" style={{ width: `${Math.min(100, (questionsList.length / 15) * 100)}%` }}></div>
                   </div>
                   <button
+                    type="button"
                     onClick={handleCreateMock}
-                    className="w-full mt-4 bg-white text-black py-2.5 font-bold uppercase tracking-wider text-xs hover:bg-gray-100 dark:hover:bg-zinc-200 active:scale-95 transition-transform"
+                    className="w-full mt-4 bg-white text-black py-2.5 font-bold uppercase tracking-wider text-xs hover:bg-gray-100 dark:hover:bg-zinc-200 active:scale-95 transition-transform cursor-pointer"
                   >
-                    Publish 3-Section Mock
+                    {editingMock ? "Save Mock Changes" : "Publish 3-Section Mock"}
                   </button>
+                  {editingMock && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEditMock}
+                      className="w-full mt-2 border border-white/40 text-white py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-white/10 transition-colors cursor-pointer font-mono"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1878,6 +2280,14 @@ export default function AdminViews({
                               <span className="font-mono text-gray-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 border border-gray-300 dark:border-zinc-700 text-[10px]">
                                 Correct: Key {q.correctKey} ({q.marks || "+3/-1"})
                               </span>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditQuestion(q)}
+                                className="text-black dark:text-white hover:opacity-75 font-mono text-[10px] font-bold uppercase underline ml-1 cursor-pointer"
+                                title="Edit this question"
+                              >
+                                ✎ Edit
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteQuestionFromBuilder(q.id)}
@@ -1939,10 +2349,12 @@ export default function AdminViews({
                   )}
                 </div>
 
-                {/* Add New Question Form */}
+                {/* Add / Edit Question Form */}
                 <div className="border-t border-black dark:border-white/20 pt-6 space-y-4">
                   <div className="flex justify-between items-center">
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-black dark:text-white">Add New Question</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-widest text-black dark:text-white">
+                      {editingQuestionId ? "Edit Selected Question" : "Add New Question"}
+                    </h4>
                     <div className="flex items-center gap-2 text-xs">
                       <label htmlFor="q-section-sel" className="font-bold uppercase text-[10px] text-gray-500 dark:text-zinc-400">Target Section:</label>
                       <select
@@ -2084,7 +2496,7 @@ export default function AdminViews({
                               <div className="flex-1 space-y-1">
                                 <p className="text-[11px] font-bold text-green-700 dark:text-green-400">✓ Image ready to attach to question</p>
                                 <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-mono break-all line-clamp-2">
-                                  {newQImage.startsWith("data:") ? "Base64 Data URL (Stored in MongoDB)" : newQImage}
+                                  {newQImage.startsWith("data:") ? "Base64 Data URL (Stored in Firestore)" : newQImage}
                                 </p>
                                 <button
                                   type="button"
@@ -2197,13 +2609,24 @@ export default function AdminViews({
                           ))}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleAddQuestionToBuilder}
-                        className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-800 dark:hover:bg-zinc-200 active:scale-95 transition-transform"
-                      >
-                        + Add Question to {builderSection}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {editingQuestionId && (
+                          <button
+                            type="button"
+                            onClick={() => resetQuestionEditor(false)}
+                            className="border border-black dark:border-white/20 text-black dark:text-white px-3 py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleAddQuestionToBuilder}
+                          className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 font-bold uppercase tracking-wider text-[11px] hover:bg-gray-800 dark:hover:bg-zinc-200 active:scale-95 transition-transform cursor-pointer"
+                        >
+                          {editingQuestionId ? `✓ Update Question in ${builderSection}` : `+ Add Question to ${builderSection}`}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2216,13 +2639,24 @@ export default function AdminViews({
       {/* VIEW 4: STUDENT DIRECTORY */}
       {view === "admin-students" && (
         <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-6 animate-fadeIn">
-          <div>
-            <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Student Directory</h3>
-            <p className="text-xs text-gray-500 dark:text-zinc-400">View enrolled students list, trace target prep courses, and manage permissions.</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display font-black text-xl uppercase tracking-tight text-black dark:text-white">Student Directory</h3>
+              <p className="text-xs text-gray-500 dark:text-zinc-400">View enrolled students list, trace target prep courses, and manage permissions.</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRefreshStudents}
+              disabled={studentsSyncing}
+              className="px-4 py-2 border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white text-xs font-bold uppercase tracking-wider hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors font-mono cursor-pointer shrink-0 flex items-center gap-1.5"
+            >
+              <span className={`material-symbols-outlined text-[15px] ${studentsSyncing ? 'animate-spin' : ''}`}>sync</span>
+              <span>{studentsSyncing ? 'Syncing Firebase…' : 'Sync Firebase'}</span>
+            </button>
           </div>
 
           {/* Search student bar */}
-          <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-grow">
               <span className="material-symbols-outlined absolute left-3 top-2.5 text-gray-400 dark:text-zinc-500">search</span>
               <input
@@ -2234,27 +2668,60 @@ export default function AdminViews({
                 className="w-full pl-10 pr-4 py-2 text-xs border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white rounded-sm outline-none focus:border-2 font-mono"
               />
             </div>
-            <button 
-              type="button"
-              onClick={() => setShowAddStudentModal(true)}
-              className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors font-mono"
-            >
-              Add Student
-            </button>
-            <button type="button" className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors font-mono">
-              Export CSV
-            </button>
+            <div className="flex gap-2 shrink-0">
+              <button 
+                type="button"
+                onClick={() => setShowAddStudentModal(true)}
+                className="flex-1 sm:flex-none bg-black dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors font-mono cursor-pointer"
+              >
+                Add Student
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const filtered = (students || []).filter(s =>
+                    !searchStudent.trim() ||
+                    (s?.name || s?.username || '').toLowerCase().includes(searchStudent.toLowerCase()) ||
+                    (s?.email || '').toLowerCase().includes(searchStudent.toLowerCase())
+                  );
+                  const headers = ['Name', 'Email', 'Cohort', 'Status', 'Courses', 'Mocks', 'Registered Date'];
+                  const rows = filtered.map(s => [
+                    s.name || s.username || 'Aspirant',
+                    s.email || '',
+                    s.targetExam || 'CAT 2026',
+                    (s.verified || s.status === 'Active') ? 'Active' : (s.status || 'Pending'),
+                    (s.enrolledCourses || []).join('; '),
+                    (s.enrolledMocks || []).map(resolveMockTitle).join('; '),
+                    s.registeredDate || ''
+                  ]);
+                  const csv = [headers, ...rows].map(r => r.map(escapeCsvCell).join(',')).join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.setAttribute('download', `students-directory-${new Date().toISOString().slice(0, 10)}.csv`);
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
+                }}
+                className="flex-1 sm:flex-none bg-black dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-zinc-200 transition-colors font-mono cursor-pointer"
+              >
+                Export CSV
+              </button>
+            </div>
           </div>
 
           {/* Directory Table Container */}
           <div className="bg-white dark:bg-[#18181b] border border-black dark:border-white/20 overflow-x-auto shadow-xs">
-            <table className="w-full text-left min-w-[980px] border-collapse">
+            <table className="w-full text-left min-w-[1120px] border-collapse">
               <thead className="bg-black dark:bg-zinc-900 text-white dark:text-zinc-100 text-[11px] font-bold uppercase font-mono tracking-wider border-b border-black dark:border-white/20">
                 <tr>
                   <th className="px-5 py-3.5 whitespace-nowrap">Aspirant Name</th>
                   <th className="px-5 py-3.5 whitespace-nowrap">Email Address</th>
                   <th className="px-5 py-3.5 whitespace-nowrap text-center">Target Cohort</th>
                   <th className="px-5 py-3.5 whitespace-nowrap">Enrolled Active Courses</th>
+                  <th className="px-5 py-3.5 whitespace-nowrap">Assigned Mock Tests</th>
                   <th className="px-5 py-3.5 whitespace-nowrap text-center">Status</th>
                   <th className="px-5 py-3.5 whitespace-nowrap text-right">Actions</th>
                 </tr>
@@ -2322,11 +2789,51 @@ export default function AdminViews({
                           )}
                           <button
                             type="button"
-                            onClick={() => handleOpenManageCourses(stu)}
+                            onClick={() => handleOpenManageCourses(stu, "courses")}
                             className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
                           >
                             <span className="material-symbols-outlined text-[13px]">school</span>
                             <span>{(stu.enrolledCourses || []).length > 0 ? "Edit Courses" : "+ Assign Course"}</span>
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 align-middle">
+                        <div className="space-y-1.5 max-w-[260px]">
+                          {(stu.enrolledMocks || []).length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {(stu.enrolledMocks || []).map((mKey, i) => {
+                                const mTitle = resolveMockTitle(mKey);
+                                return (
+                                  <span
+                                    key={`${stu.id}-mock-${mKey}-${i}`}
+                                    className="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 text-gray-800 dark:text-zinc-200 text-[10px] px-2 py-0.5 font-medium rounded-xs"
+                                  >
+                                    <span className="truncate max-w-[140px] font-sans" title={mTitle}>{mTitle}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickRemoveMock(stu, mKey)}
+                                      className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer text-xs font-bold leading-none p-0.5 transition-colors"
+                                      title={`Revoke access to "${mTitle}"`}
+                                      aria-label={`Revoke ${mTitle}`}
+                                    >
+                                      ✕
+                                    </button>
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <span className="text-gray-400 dark:text-zinc-500 italic font-mono text-[11px] block">
+                              No assigned mocks
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenManageCourses(stu, "mocks")}
+                            className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-black dark:text-white hover:underline cursor-pointer transition-opacity opacity-80 hover:opacity-100"
+                          >
+                            <span className="material-symbols-outlined text-[13px]">assignment_turned_in</span>
+                            <span>{(stu.enrolledMocks || []).length > 0 ? "Edit Mocks" : "+ Assign Mock"}</span>
                           </button>
                         </div>
                       </td>
@@ -2346,13 +2853,23 @@ export default function AdminViews({
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => handleOpenManageCourses(stu)}
+                            onClick={() => handleOpenManageCourses(stu, "courses")}
                             className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
                             title="Assign or revoke courses for this student"
                             aria-label="Manage Student Courses"
                           >
                             <span className="material-symbols-outlined text-[14px]">school</span>
                             <span>Courses ({(stu.enrolledCourses || []).length})</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenManageCourses(stu, "mocks")}
+                            className="h-8 px-2.5 border border-black dark:border-white/20 bg-white dark:bg-zinc-800 text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors text-[10px] uppercase font-bold flex items-center gap-1 font-mono cursor-pointer rounded-xs"
+                            title="Assign or revoke mock tests for this student"
+                            aria-label="Manage Student Mocks"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">assignment_turned_in</span>
+                            <span>Mocks ({(stu.enrolledMocks || []).length})</span>
                           </button>
                           {!(stu.verified || stu.status === "Active") ? (
                             <button
@@ -2472,7 +2989,7 @@ export default function AdminViews({
             </div>
           )}
 
-          {/* MODAL POPUP: MANAGE & ASSIGN STUDENT COURSES */}
+          {/* MODAL POPUP: MANAGE & ASSIGN STUDENT COURSES & MOCK TESTS */}
           {managingStudentCourses && (
             <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center backdrop-blur-xs p-4 font-mono">
               <div className="bg-white dark:bg-[#18181b] border-2 border-black dark:border-white/20 text-black dark:text-white w-full max-w-xl max-h-[90vh] flex flex-col animate-scaleUp shadow-2xl">
@@ -2484,7 +3001,7 @@ export default function AdminViews({
                     </div>
                     <div>
                       <h3 className="font-display font-black text-sm uppercase tracking-wider">
-                        Assign Courses to Student
+                        Assign Courses & Mock Tests
                       </h3>
                       <p className="text-[11px] text-gray-300 font-mono">
                         {managingStudentCourses.name} • {managingStudentCourses.email}
@@ -2501,25 +3018,67 @@ export default function AdminViews({
                   </button>
                 </div>
 
+                {/* Access Category Tabs */}
+                <div className="grid grid-cols-2 border-b border-black dark:border-white/20 text-xs font-bold uppercase shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setAccessModalTab("courses")}
+                    className={`py-3 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                      accessModalTab === "courses"
+                        ? "bg-black dark:bg-white text-white dark:text-black"
+                        : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">school</span>
+                    <span>Courses ({selectedCoursesForStudent.length}/{courses.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAccessModalTab("mocks")}
+                    className={`py-3 flex items-center justify-center gap-2 border-l border-black dark:border-white/20 transition-colors cursor-pointer ${
+                      accessModalTab === "mocks"
+                        ? "bg-black dark:bg-white text-white dark:text-black"
+                        : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+                    <span>Mock Tests ({selectedMocksForStudent.length}/{(mocks || []).length})</span>
+                  </button>
+                </div>
+
                 {/* Quick Info & Bulk Actions Bar */}
                 <div className="p-4 bg-surface-low dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 flex flex-wrap justify-between items-center gap-2 text-xs shrink-0">
                   <div>
                     <span className="text-gray-500 dark:text-zinc-400 text-[10px] uppercase font-bold block">Assigned Access:</span>
                     <span className="font-bold text-black dark:text-white">
-                      {selectedCoursesForStudent.length} of {courses.length} courses granted
+                      {accessModalTab === "courses"
+                        ? `${selectedCoursesForStudent.length} of ${courses.length} courses granted`
+                        : `${selectedMocksForStudent.length} of ${(mocks || []).length} mock tests granted`}
                     </span>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => setSelectedCoursesForStudent(courses.map(c => c.title))}
+                      onClick={() => {
+                        if (accessModalTab === "courses") {
+                          setSelectedCoursesForStudent(courses.map(c => c.title));
+                        } else {
+                          setSelectedMocksForStudent((mocks || []).map(m => String(m.id)));
+                        }
+                      }}
                       className="px-2.5 py-1 text-[10px] font-bold uppercase border border-black dark:border-white/20 bg-white dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
                     >
                       Select All
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedCoursesForStudent([])}
+                      onClick={() => {
+                        if (accessModalTab === "courses") {
+                          setSelectedCoursesForStudent([]);
+                        } else {
+                          setSelectedMocksForStudent([]);
+                        }
+                      }}
                       className="px-2.5 py-1 text-[10px] font-bold uppercase border border-red-500 text-red-600 dark:text-red-400 bg-white dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       Clear All
@@ -2527,51 +3086,99 @@ export default function AdminViews({
                   </div>
                 </div>
 
-                {/* Courses Selection List */}
+                {/* Selection List (Courses or Mock Tests) */}
                 <div className="p-5 overflow-y-auto flex-1 space-y-2.5">
-                  {courses.length === 0 ? (
-                    <p className="text-xs text-gray-400 italic p-4 text-center font-mono">No courses configured in catalog yet.</p>
-                  ) : (
-                    courses.map((course) => {
-                      const isAssigned = selectedCoursesForStudent.includes(course.title);
-                      return (
-                        <label
-                          key={course.id || course.title}
-                          className={`flex items-start gap-3.5 p-3 rounded-xs border transition-all cursor-pointer select-none ${
-                            isAssigned
-                              ? "bg-green-50/70 dark:bg-green-950/30 border-green-600 dark:border-green-500"
-                              : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 hover:border-black dark:hover:border-white/40"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isAssigned}
-                            onChange={() => handleToggleCourseForStudent(course.title)}
-                            className="mt-1 w-4 h-4 accent-black dark:accent-white cursor-pointer"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex justify-between items-center gap-2 mb-1">
-                              <span className="text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
-                                {course.category}
-                              </span>
-                              <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 border ${
-                                isAssigned 
-                                  ? "bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-300 border-green-400 dark:border-green-700" 
-                                  : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 border-gray-300 dark:border-zinc-700"
-                              }`}>
-                                {isAssigned ? "✓ Granted" : "Locked / Restricted"}
-                              </span>
+                  {accessModalTab === "courses" ? (
+                    courses.length === 0 ? (
+                      <p className="text-xs text-gray-400 italic p-4 text-center font-mono">No courses configured in catalog yet.</p>
+                    ) : (
+                      courses.map((course) => {
+                        const isAssigned = selectedCoursesForStudent.includes(course.title);
+                        return (
+                          <label
+                            key={course.id || course.title}
+                            className={`flex items-start gap-3.5 p-3 rounded-xs border transition-all cursor-pointer select-none ${
+                              isAssigned
+                                ? "bg-green-50/70 dark:bg-green-950/30 border-green-600 dark:border-green-500"
+                                : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 hover:border-black dark:hover:border-white/40"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isAssigned}
+                              onChange={() => handleToggleCourseForStudent(course.title)}
+                              className="mt-1 w-4 h-4 accent-black dark:accent-white cursor-pointer"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-center gap-2 mb-1">
+                                <span className="text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
+                                  {course.category}
+                                </span>
+                                <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 border ${
+                                  isAssigned 
+                                    ? "bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-300 border-green-400 dark:border-green-700" 
+                                    : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 border-gray-300 dark:border-zinc-700"
+                                }`}>
+                                  {isAssigned ? "✓ Granted" : "Locked / Restricted"}
+                                </span>
+                              </div>
+                              <h4 className="font-bold text-xs text-black dark:text-white leading-tight">
+                                {course.title}
+                              </h4>
+                              <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5">
+                                {course.duration || "Self-Paced"} • {course.instructor || "Senior Mentor"} • {(course.sections || []).length} Modules
+                              </p>
                             </div>
-                            <h4 className="font-bold text-xs text-black dark:text-white leading-tight">
-                              {course.title}
-                            </h4>
-                            <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5">
-                              {course.duration || "Self-Paced"} • {course.instructor || "Senior Mentor"} • {(course.sections || []).length} Modules
-                            </p>
-                          </div>
-                        </label>
-                      );
-                    })
+                          </label>
+                        );
+                      })
+                    )
+                  ) : (
+                    (mocks || []).length === 0 ? (
+                      <p className="text-xs text-gray-400 italic p-4 text-center font-mono">No mock tests published yet.</p>
+                    ) : (
+                      (mocks || []).map((mock) => {
+                        const isAssigned = isMockSelected(selectedMocksForStudent, mock);
+                        const qCount = mock.questionsCount || (mock.sections ? mock.sections.reduce((sum, s) => sum + (s.questions?.length || 0), 0) : (mock.questions?.length || 0));
+                        return (
+                          <label
+                            key={mock.id}
+                            className={`flex items-start gap-3.5 p-3 rounded-xs border transition-all cursor-pointer select-none ${
+                              isAssigned
+                                ? "bg-green-50/70 dark:bg-green-950/30 border-green-600 dark:border-green-500"
+                                : "bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 hover:border-black dark:hover:border-white/40"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isAssigned}
+                              onChange={() => handleToggleMockForStudent(mock)}
+                              className="mt-1 w-4 h-4 accent-black dark:accent-white cursor-pointer"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-center gap-2 mb-1">
+                                <span className="text-[9px] font-bold uppercase font-mono px-1.5 py-0.2 bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">
+                                  {mock.difficulty || mock.tag || "CBT MOCK"}
+                                </span>
+                                <span className={`text-[10px] font-bold uppercase font-mono px-2 py-0.5 border ${
+                                  isAssigned 
+                                    ? "bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-300 border-green-400 dark:border-green-700" 
+                                    : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 border-gray-300 dark:border-zinc-700"
+                                }`}>
+                                  {isAssigned ? "✓ Granted" : "Locked / Restricted"}
+                                </span>
+                              </div>
+                              <h4 className="font-bold text-xs text-black dark:text-white leading-tight">
+                                {mock.title}
+                              </h4>
+                              <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5">
+                                {qCount} Questions • {mock.durationMinutes || 120} Minutes • {mock.id}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })
+                    )
                   )}
                 </div>
 
@@ -2591,7 +3198,11 @@ export default function AdminViews({
                     className="px-6 py-2.5 bg-black dark:bg-white text-white dark:text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined text-sm">save</span>
-                    <span>{isSavingCourses ? "Saving Access..." : `Save Course Access (${selectedCoursesForStudent.length})`}</span>
+                    <span>
+                      {isSavingCourses
+                        ? "Saving Access..."
+                        : `Save Access (${selectedCoursesForStudent.length} Courses, ${selectedMocksForStudent.length} Mocks)`}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -2706,7 +3317,7 @@ export default function AdminViews({
 
           {adminEventsLoading ? (
             <div className="p-12 text-center text-xs font-mono text-gray-500 dark:text-zinc-400">
-              Loading calendar events from MongoDB...
+              Loading calendar events from Firebase Firestore...
             </div>
           ) : (
             <div className="border border-black dark:border-white/20 bg-white dark:bg-[#18181b] overflow-x-auto font-mono text-xs">
@@ -2745,8 +3356,8 @@ export default function AdminViews({
                             {evt.speaker?.name || "Official Convenor"}
                           </td>
                           <td className="p-3">
-                            {evt.meetLink ? (
-                              <a href={evt.meetLink} target="_blank" rel="noreferrer" className="text-black dark:text-white underline text-[11px]">
+                            {sanitizeExternalUrl(evt.meetLink) ? (
+                              <a href={sanitizeExternalUrl(evt.meetLink)} target="_blank" rel="noopener noreferrer" className="text-black dark:text-white underline text-[11px]">
                                 Open Link
                               </a>
                             ) : (
@@ -2846,8 +3457,8 @@ export default function AdminViews({
                     </div>
 
                     <div className="border-t border-black dark:border-white/20 pt-3 flex justify-between items-center">
-                      {session.meetLink ? (
-                        <a href={session.meetLink} target="_blank" rel="noreferrer" className="text-xs font-mono font-bold underline text-black dark:text-white hover:text-gray-600 dark:hover:text-zinc-300">
+                      {sanitizeExternalUrl(session.meetLink) ? (
+                        <a href={sanitizeExternalUrl(session.meetLink)} target="_blank" rel="noopener noreferrer" className="text-xs font-mono font-bold underline text-black dark:text-white hover:text-gray-600 dark:hover:text-zinc-300">
                           Room Link ➔
                         </a>
                       ) : <span />}
@@ -2874,7 +3485,7 @@ export default function AdminViews({
               <span>Admin Creation & Role Provisioning</span>
             </h2>
             <p className="text-xs text-gray-500 dark:text-zinc-400 font-mono mt-1">
-              Promote any student account to Administrator directly in MongoDB.
+              Promote any student account to Administrator directly in Firebase Firestore.
             </p>
           </div>
 
@@ -2937,7 +3548,7 @@ export default function AdminViews({
                 aria-label="Filter users"
                 value={adminUserFilter}
                 onChange={(e) => setAdminUserFilter(e.target.value)}
-                className="border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white px-3 py-1.5 text-xs font-mono w-60 focus:outline-none"
+                className="border border-black dark:border-white/20 bg-white dark:bg-zinc-900 text-black dark:text-white px-3 py-1.5 text-xs font-mono w-full sm:w-60 focus:outline-none"
               />
             </div>
 

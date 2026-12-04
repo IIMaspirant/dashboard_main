@@ -3,6 +3,7 @@ import LocalAuthCard from './LocalAuthCard.jsx';
 import StudentDashboard from './StudentDashboard.jsx';
 import ExamWatermark from './ExamWatermark.jsx';
 import ScreenShield from './ScreenShield.jsx';
+import { checkIsApprovedAdmin, isMockGranted } from '../utils/adminUtils.js';
 // These were the clerk functionality
 // import { SignIn, SignUp, useUser } from '@clerk/clerk-react';
 
@@ -62,6 +63,16 @@ export default function AspirantViews({
     if (!isUserSignedIn) return false;
     return userEnrolledCourses.some(c => c && typeof c === 'string' && c.toLowerCase().trim() === (courseTitle || '').toLowerCase().trim());
   };
+  const isUserAdmin = checkIsApprovedAdmin(currentUser, isUserSignedIn);
+  const userEnrolledMocks = (studentRecord && studentRecord.enrolledMocks)
+    || (currentUser && currentUser.enrolledMocks)
+    || [];
+  const isMockAllowed = (mock) => {
+    if (!isUserSignedIn || !mock) return false;
+    if (isUserAdmin) return true;
+    return isMockGranted(mock, userEnrolledMocks);
+  };
+  const activeMockAllowed = isMockAllowed(activeMock);
 
   const [courseSearch, setCourseSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -1128,7 +1139,7 @@ export default function AspirantViews({
         </div>
       )}
 
-      {/* VIEW 4: MOCK TESTS DASHBOARD */}
+              {/* VIEW 4: MOCK TESTS DASHBOARD */}
       {view === 'mock-tests' && (
         <div className="p-6 md:p-12 max-w-[1200px] mx-auto w-full space-y-8 animate-fadeIn">
           <div>
@@ -1143,11 +1154,11 @@ export default function AspirantViews({
             <div className="lg:col-span-8 space-y-6">
               <div className="flex items-center justify-between border-b border-black pb-2 text-black">
                 <h2 className="font-bold text-xs uppercase tracking-widest">Available Mocks</h2>
-                <span className="font-mono text-xs bg-black text-white px-2 py-0.5">{mocks.length} CBT Exams</span>
+                <span className="font-mono text-xs bg-black text-white px-2 py-0.5">{mocks.filter(m => isMockAllowed(m)).length} CBT Exams</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {mocks.map((mock) => (
+                {mocks.filter(m => isMockAllowed(m)).map((mock) => (
                   <div key={mock.id} className="border border-black p-6 bg-white flex flex-col justify-between space-y-4 hover:translate-y-[-2px] transition-transform">
                     <div>
                       <div className="flex justify-between items-start mb-3">
@@ -1236,13 +1247,6 @@ export default function AspirantViews({
                   </div>
                 ))}
 
-                {/* Practice drill placeholder */}
-                <div className="border border-dashed border-black p-6 bg-surface-low flex flex-col justify-center items-center text-center space-y-3">
-                  <span className="material-symbols-outlined text-4xl text-black">rocket_launch</span>
-                  <h3 className="font-display font-bold text-xs uppercase">Adaptive Drill</h3>
-                  <p className="text-[11px] text-gray-500">Configure a dynamic custom practice session tailored to your weaknesses.</p>
-                  <button type="button" className="border border-black px-4 py-2 font-bold uppercase text-[10px] hover:bg-white transition-colors">Configure</button>
-                </div>
               </div>
             </div>
 
@@ -1284,24 +1288,23 @@ export default function AspirantViews({
                 </div>
               </div>
 
-              {/* Recent Attempt logs */}
+              {/* Real Recent Attempt logs */}
               <div className="border border-black bg-[#fafafa] p-6 space-y-4">
                 <h3 className="font-bold text-xs uppercase tracking-widest text-black border-b border-black pb-2">Recent Attempts</h3>
                 <div className="space-y-2 text-xs">
-                  <div className="bg-white border border-gray-200 p-3 flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-black">Mock CAT #11</p>
-                      <p className="text-[10px] text-gray-400 font-mono">July 12, 2026</p>
-                    </div>
-                    <span className="font-display font-black text-black">98.4 %ile</span>
-                  </div>
-                  <div className="bg-white border border-gray-200 p-3 flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-black">Quant Progress #04</p>
-                      <p className="text-[10px] text-gray-400 font-mono">July 08, 2026</p>
-                    </div>
-                    <span className="font-display font-black text-black">94.5 %ile</span>
-                  </div>
+                  {(testAttempts && testAttempts.length > 0) ? (
+                    testAttempts.slice(0, 3).map((att, idx) => (
+                      <div key={att.id || idx} className="bg-white border border-gray-200 p-3 flex justify-between items-center">
+                        <div>
+                          <p className="font-bold text-black">{att.testTitle || 'Mock Assessment'}</p>
+                          <p className="text-[10px] text-gray-400 font-mono">{att.date || 'Recent'}</p>
+                        </div>
+                        <span className="font-display font-black text-black">{att.percentile || 0} %ile</span>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[11px] text-gray-500 font-mono italic">No attempts recorded yet.</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -1346,8 +1349,38 @@ export default function AspirantViews({
         </div>
       )}
 
+      {/* ACCESS GATING BARRIER FOR UNASSIGNED MOCK EXAMS */}
+      {(view === 'pre-test' || view === 'exam' || view === 'analysis') && isUserSignedIn && activeMock && !activeMockAllowed && (
+        <div className="p-6 md:p-12 max-w-[650px] mx-auto w-full text-center space-y-6 my-12 animate-fadeIn font-mono">
+          <div className="border border-black dark:border-white/20 bg-white dark:bg-[#181818] p-8 space-y-6 shadow-sm transition-colors">
+            <div className="w-14 h-14 bg-black dark:bg-white text-white dark:text-black mx-auto flex items-center justify-center rounded-full">
+              <span className="material-symbols-outlined text-3xl">lock</span>
+            </div>
+
+            <div className="space-y-2">
+              <h2 className="font-display font-black text-xl text-black dark:text-white uppercase tracking-tight">
+                Mock Test Access Not Assigned
+              </h2>
+              <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed max-w-md mx-auto">
+                Your account ({userEmail}) has not been granted access to <strong className="text-black dark:text-white">{activeMock.title}</strong>. Please contact your administrator to enable this mock test in the Student Directory.
+              </p>
+            </div>
+
+            <div className="border-t border-gray-200 dark:border-zinc-800 pt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setView('dashboard')}
+                className="bg-black dark:bg-white text-white dark:text-black px-8 py-3 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity active:scale-95 border border-black dark:border-white font-mono cursor-pointer"
+              >
+                Back to Dashboard →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* VIEW 5: PRE-TEST ACKNOWLEDGEMENT */}
-      {view === 'pre-test' && isUserSignedIn && activeMock && (
+      {view === 'pre-test' && isUserSignedIn && activeMock && activeMockAllowed && (
         <div className="px-4 py-6 sm:p-8 md:p-12 max-w-[1050px] mx-auto w-full space-y-6 sm:space-y-8 animate-fadeIn">
           <div>
             <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-black text-black dark:text-white uppercase tracking-tight">CBT Exam Rules: {activeMock.title}</h1>
@@ -1477,7 +1510,7 @@ export default function AspirantViews({
       )}
 
       {/* VIEW 6: EXAM ENVIRONMENT COMPUTER-BASED TEST ENGINE */}
-      {view === 'exam' && isUserSignedIn && activeMock && (
+      {view === 'exam' && isUserSignedIn && activeMock && activeMockAllowed && (
         <ScreenShield 
           isActive={true} 
           user={currentUser} 
@@ -2239,7 +2272,7 @@ export default function AspirantViews({
       )}
 
       {/* VIEW 7: TEST ANALYSIS & SCORE SUMMARY */}
-      {view === 'analysis' && isUserSignedIn && testScoreMetrics && activeMock && (
+      {view === 'analysis' && isUserSignedIn && testScoreMetrics && activeMock && activeMockAllowed && (
         <ScreenShield isActive={true} user={currentUser}>
           <div className="relative p-6 md:p-12 max-w-[950px] mx-auto w-full space-y-8 animate-fadeIn text-black dark:text-white protected-exam-zone">
             <ExamWatermark user={currentUser} />

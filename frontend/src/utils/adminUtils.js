@@ -1,10 +1,62 @@
+const RAW_ADMIN_EMAILS =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ADMIN_EMAILS) ||
+  'admin@iimaspirant.in';
+
+const SUPER_ADMIN_EMAILS = new Set(
+  String(RAW_ADMIN_EMAILS)
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+
+export function isConfiguredSuperAdminEmail(email) {
+  if (!email) return false;
+  return SUPER_ADMIN_EMAILS.has(String(email).trim().toLowerCase());
+}
+
+export function sanitizeExternalUrl(url, allowDataImage = false) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (allowDataImage && /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function isMockGranted(mock, enrolledMocks) {
+  if (!mock || !Array.isArray(enrolledMocks) || enrolledMocks.length === 0) return false;
+  const mockId = String(mock.id || '').trim().toLowerCase();
+  const mockTitle = String(mock.title || '').trim().toLowerCase();
+  return enrolledMocks.some((entry) => {
+    if (typeof entry === 'string') {
+      const val = entry.trim().toLowerCase();
+      return (mockId && val === mockId) || (mockTitle && val === mockTitle);
+    }
+    const entryId = String(entry?.id || '').trim().toLowerCase();
+    const entryTitle = String(entry?.title || '').trim().toLowerCase();
+    return (mockId && entryId === mockId) || (mockTitle && entryTitle === mockTitle);
+  });
+}
+
 export function checkIsApprovedAdmin(user, isSignedIn) {
   if (!isSignedIn || !user) return false;
   if (user.role === 'admin' || user.isAdmin === true) return true;
-  if (user.email && (
-    user.email.toLowerCase() === 'admin@iimaspirant.in' ||
-    user.email.toLowerCase().includes('admin')
-  )) return true;
+  if (isConfiguredSuperAdminEmail(user.email)) return true;
   return false;
 }
 

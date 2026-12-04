@@ -68,12 +68,14 @@ export default function CheckoutPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name || !email || !phone) {
-      alert("Please fill in all details.");
+    if (!name.trim() || !email.trim() || !/^\+?[\d\s\-()]{8,16}$/.test(phone.trim())) {
+      alert("Please enter a valid name, email address, and mobile number.");
       return;
     }
-    // Enroll the student using global context helper
-    handleEnrollCourse(selectedCourse, { name, email, phone, cohort }, navigate);
+    alert(
+      `Enrollment request recorded for ${selectedCourse.title}. Online payment checkout is disabled until a payment gateway is connected — please contact support@iimaspirant.in after payment so an administrator can grant access in the Student Directory.`
+    );
+    navigate('/dashboard');
   };
 
   return (
@@ -177,8 +179,8 @@ export default function CheckoutPage() {
               </button>
             </div>
 
-            <div className="bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-4 text-[11px] text-gray-600 dark:text-gray-400 font-mono uppercase leading-relaxed">
-              ⚡ Payment sandbox mode is currently active. Clicking the enrollment button below will immediately simulate a successful purchase and grant curriculum credentials. In the production release, an active payment gateway (Stripe/Razorpay) database client will hook here.
+            <div className="bg-surface-low dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-4 text-[11px] text-gray-600 dark:text-gray-400 font-mono leading-relaxed">
+              Online payment gateway integration is currently disabled. Course and mock test access is granted manually by administration once payment is verified via support@iimaspirant.in.
             </div>
           </div>
 
@@ -186,7 +188,7 @@ export default function CheckoutPage() {
             type="submit"
             className="w-full bg-black dark:bg-white text-white dark:text-black py-4 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity active:scale-95 font-mono cursor-pointer"
           >
-            Complete Checkout &amp; Enroll
+            Request Manual Enrollment Verification
           </button>
         </form>
 
@@ -240,8 +242,8 @@ export default function CheckoutPage() {
 
           <div className="border border-black dark:border-white/20 border-dashed bg-white dark:bg-[#181818] p-6 space-y-2 text-center text-xs font-mono text-gray-500 dark:text-gray-400 transition-colors">
             <span className="material-symbols-outlined text-xl block text-black dark:text-white">verified_user</span>
-            <p className="uppercase font-bold text-black dark:text-white text-[10px]">CBT Secure Encryption</p>
-            <p className="uppercase text-[9px] leading-relaxed">Transactions are processed over 256-bit SSL tunnels and validated by alumni audit groups.</p>
+            <p className="uppercase font-bold text-black dark:text-white text-[10px]">Manual Enrollment Verification</p>
+            <p className="text-[10px] leading-relaxed">Curriculum &amp; mock access is provisioned in Firebase after fee confirmation with support@iimaspirant.in.</p>
           </div>
         </div>
       </div>

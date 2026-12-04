@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
@@ -21,9 +22,9 @@ export default function Footer() {
 
         {/* Navigation links */}
         <div className="flex flex-wrap justify-center gap-6 font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-[10px]">
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-black dark:hover:text-white transition-colors cursor-pointer uppercase">Compliance Rules</button>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-black dark:hover:text-white transition-colors cursor-pointer uppercase">Our Philosophy</button>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-black dark:hover:text-white transition-colors cursor-pointer uppercase">Direct Support</button>
+          <Link to="/privacy" className="hover:text-black dark:hover:text-white transition-colors uppercase">Privacy Policy</Link>
+          <Link to="/terms" className="hover:text-black dark:hover:text-white transition-colors uppercase">Terms of Service</Link>
+          <a href="mailto:support@iimaspirant.in" className="hover:text-black dark:hover:text-white transition-colors uppercase">Direct Support</a>
         </div>
 
         {/* Social Media Links */}
@@ -64,7 +65,7 @@ export default function Footer() {
         <p>&copy; {new Date().getFullYear()} IIMaspirant.in. All rights reserved.</p>
         <p className="flex items-center gap-1.5 mt-2 sm:mt-0">
           <span className="w-2 h-2 rounded-full bg-black dark:bg-white inline-block"></span>
-          Secure SSL Sandbox CBT certified
+          HTTPS Encrypted • Firebase Auth
         </p>
       </div>
     </footer>

@@ -126,52 +126,74 @@ export function AppProvider({ children }) {
     }
   }, [testAttempts]);
 
-  // Load Firestore live data
-  useEffect(() => {
-    const loadFirebaseData = async () => {
-      try {
-        const [cList, mList, sList, aList] = await Promise.all([
-          fetchCourses(),
-          fetchMocks(),
-          fetchStudents(),
-          fetchActivities()
-        ]);
-
-        if (Array.isArray(cList) && cList.length > 0) {
-          const normalized = cList.map(normalizeCourse);
-          setCourses(normalized);
-          setSelectedCourse(prev => prev || normalized[0] || null);
-        }
-        if (Array.isArray(mList) && mList.length > 0) {
-          setMocks(mList);
-          setActiveMock(prev => prev || mList[0] || null);
-        }
-        if (Array.isArray(sList) && sList.length > 0) {
-          setStudents(sList);
-        }
-        if (Array.isArray(aList) && aList.length > 0) {
-          setActivities(aList);
-        }
-      } catch (err) {
-        console.warn("Error loading Firestore collections:", err);
-      }
+  const normalizeUserProfile = useCallback((userProfile, fallbackName, fallbackEmail) => {
+    if (!userProfile && !fallbackEmail) return null;
+    if (typeof userProfile === 'string') {
+      return {
+        name: userProfile || 'Aspirant',
+        email: fallbackEmail || ''
+      };
+    }
+    const resolvedEmail = userProfile.email || fallbackEmail || '';
+    const resolvedName = userProfile.username || userProfile.name || fallbackName || (resolvedEmail ? resolvedEmail.split('@')[0] : 'Aspirant');
+    return {
+      ...userProfile,
+      id: userProfile.id || userProfile.uid,
+      uid: userProfile.uid || userProfile.id,
+      name: resolvedName,
+      username: userProfile.username || resolvedName,
+      email: resolvedEmail,
+      role: userProfile.role || (userProfile.isAdmin ? 'admin' : 'student'),
+      isAdmin: Boolean(userProfile.isAdmin),
+      status: userProfile.status || 'Active',
+      verified: Boolean(userProfile.verified || userProfile.status === 'Active' || userProfile.isAdmin),
+      enrolledCourses: Array.isArray(userProfile.enrolledCourses) ? userProfile.enrolledCourses : [],
+      enrolledMocks: Array.isArray(userProfile.enrolledMocks) ? userProfile.enrolledMocks : [],
+      targetExam: userProfile.targetExam || 'CAT 2026',
+      registeredDate: userProfile.registeredDate || 'Active'
     };
-
-    loadFirebaseData();
   }, []);
+
+  // Load Firestore live data (called on mount and whenever a user signs in)
+  const refreshFirebaseData = useCallback(async () => {
+    try {
+      const [cList, mList, sList, aList] = await Promise.all([
+        fetchCourses(),
+        fetchMocks(),
+        fetchStudents(),
+        fetchActivities()
+      ]);
+
+      if (Array.isArray(cList) && cList.length > 0) {
+        const normalized = cList.map(normalizeCourse);
+        setCourses(normalized);
+        setSelectedCourse(prev => prev || normalized[0] || null);
+      }
+      if (Array.isArray(mList) && mList.length > 0) {
+        setMocks(mList);
+        setActiveMock(prev => (prev ? mList.find(m => String(m.id) === String(prev.id)) || mList[0] : mList[0]) || null);
+      }
+      if (Array.isArray(sList)) {
+        setStudents(sList);
+      }
+      if (Array.isArray(aList) && aList.length > 0) {
+        setActivities(aList);
+      }
+    } catch (err) {
+      console.warn("Error loading Firestore collections:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshFirebaseData();
+  }, [refreshFirebaseData]);
 
   // Subscribe to real-time Firebase Auth state
   useEffect(() => {
     const unsubscribe = subscribeToAuthState(async (userProfile) => {
       if (userProfile) {
-        setCurrentUser({
-          uid: userProfile.uid,
-          name: userProfile.username || userProfile.name || 'Aspirant',
-          email: userProfile.email,
-          role: userProfile.role || 'student',
-          isAdmin: Boolean(userProfile.isAdmin),
-          status: userProfile.status || 'Active'
-        });
+        setCurrentUser(normalizeUserProfile(userProfile));
+        refreshFirebaseData();
 
         // Load attempts for this user
         try {
@@ -191,7 +213,7 @@ export function AppProvider({ children }) {
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-  }, []);
+  }, [normalizeUserProfile, refreshFirebaseData]);
 
   // Record a mock test attempt in state and persist to Firestore
   const recordAttempt = useCallback(async (attempt) => {
@@ -294,10 +316,15 @@ export function AppProvider({ children }) {
     }
   }, [currentUser, students]);
 
-  const handleLocalSignIn = useCallback((name, email) => {
-    setCurrentUser(prev => ({ ...(prev || {}), name, email }));
+  const handleLocalSignIn = useCallback((profileOrName, email) => {
+    if (profileOrName && typeof profileOrName === 'object') {
+      setCurrentUser(normalizeUserProfile(profileOrName));
+    } else {
+      setCurrentUser(prev => ({ ...(prev || {}), name: profileOrName, email }));
+    }
     setAuthLoading(false);
-  }, []);
+    refreshFirebaseData();
+  }, [normalizeUserProfile, refreshFirebaseData]);
 
   const handleLocalSignOut = useCallback(async () => {
     try {
